@@ -1,6 +1,6 @@
 {
   "defaultProvider": "github-copilot",
-  "defaultModel": "gpt-6-luna",
+  "defaultModel": "gpt-5.6-luna",
   "defaultThinkingLevel": "low",
   "compaction": {
     "enabled": true,
@@ -89,5 +89,9 @@
     "ollama/*"
   ],
   "theme": "dark",
-  "lastChangelogVersion": "1.4.0"
+  "lastChangelogVersion": "1.5.2",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-sessions\",\"scope\":\"user\"}": "0.23.4",
+    "{\"source\":\"npm:pi-long-task\",\"scope\":\"user\"}": "0.7.2"
+  }
 }
