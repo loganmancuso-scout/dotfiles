@@ -65,7 +65,7 @@ Host antenna-body-farend
   HostName 172.27.224.5
 
 # =============================================================
-# Nutanix Prism Central (scale-out 3-node) — VIP: 172.25.117.94
+# Nutanix Prism Central — VIP: 172.25.117.94
 # =============================================================
 Host prism-central
   User nutanix
@@ -87,73 +87,61 @@ Host prism-central-vm-2
 # Nutanix Prism Element — cluster: plant-app-prd
 # VIP: 172.25.113.46  DSIP: 172.25.113.163
 # =============================================================
-
-# CVM load balancer VIP
 Host prism-element
   User nutanix
   HostName 172.25.113.46
 
-# --- Bare-metal AHV hosts (root) ---
-# Node A7FB56CC3E9B — 172.25.112.22
+# --- Authoritative AHV host list from Prism Central ---
 Host prism-element-host-0
-  User root
-  HostName 172.25.112.22
-
-# Node CFF90B506A30 — 172.25.112.82
-Host prism-element-host-1
   User root
   HostName 172.25.112.82
 
-# Node A4DED56F5231 — 172.25.112.252
-Host prism-element-host-2
-  User root
-  HostName 172.25.112.252
-
-# Node A3121EBDF2F0 — 172.25.113.161
-Host prism-element-host-3
+Host prism-element-host-1
   User root
   HostName 172.25.113.161
 
-# Node 80CA971AB7C5 — 172.25.113.162
-Host prism-element-host-4
+Host prism-element-host-2
   User root
   HostName 172.25.113.162
 
-# Node 17DA6453C44F — 172.25.113.69
-Host prism-element-host-5
+Host prism-element-host-3
   User root
   HostName 172.25.113.69
 
-# --- CVMs (nutanix user) ---
-# CVM for host-0 (172.25.112.22)
-Host prism-element-cvm-0
-  User nutanix
-  HostName 172.25.112.87
+Host prism-element-host-4
+  User root
+  HostName 172.25.112.252
 
-# CVM for host-1 (172.25.112.82)
-Host prism-element-cvm-1
-  User nutanix
-  HostName 172.25.112.216
+Host prism-element-host-5
+  User root
+  HostName 172.25.112.42
 
-# CVM for host-2 (172.25.112.252)
-Host prism-element-cvm-2
-  User nutanix
-  HostName 172.25.113.20
+Host prism-element-host-6
+  User root
+  HostName 172.25.113.120
 
-# CVM for host-3 (172.25.113.161)
-Host prism-element-cvm-3
-  User nutanix
-  HostName 172.25.112.8
+Host prism-element-host-7
+  User root
+  HostName 172.25.112.66
 
-# CVM for host-4 (172.25.113.162)
-Host prism-element-cvm-4
-  User nutanix
-  HostName 172.25.112.40
+Host prism-element-host-8
+  User root
+  HostName 172.25.113.8
 
-# CVM for host-5 (172.25.113.69)
-Host prism-element-cvm-5
-  User nutanix
-  HostName 172.25.113.119
+Host prism-element-host-9
+  User root
+  HostName 172.25.113.109
+
+Host prism-element-host-10
+  User root
+  HostName 172.25.113.73
+
+Host prism-element-host-11
+  User root
+  HostName 172.25.113.136
+
+# CVM addresses are intentionally omitted until Prism Element returns
+# its current controller-VM list; the old six entries were stale.
 
 Host nkp-kommander
   User konvoy
