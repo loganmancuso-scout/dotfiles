@@ -14,10 +14,10 @@ Use Logan Mancuso's personal Confluence knowledge base first: https://scoutmotor
 
 1. Walk up from `$PWD` to the nearest `.git` root; use its basename as the project name. If no repository exists, use the basename of `$PWD`.
 2. Locate that project's page in the configured personal space. Reuse an existing page; search by exact title and ancestor before creating one. Do not create duplicates.
-3. Before creating a document, search the space for the imported template matching its document type and use that template's structure and metadata fields.
+3. Before creating a document, search the space for the Confluence template matching its document type and use that template's structure and metadata fields.
 4. Apply labels for project, document type, lifecycle/status, and topic; preserve explicit Jira issue keys and Confluence page links as relationships.
-5. The imported archive uses classic pages titled `<project> / <subdirectory> / <filename>.md` beneath corresponding project and directory pages. Preserve that hierarchy when updating historical notes. Use descriptive unique titles within the space for new pages.
-4. Read the project's `context.md` page (or equivalent project summary) to orient yourself. If missing, create it when useful information is learned; do not generate empty placeholder notes.
+5. Use descriptive unique titles within the space for new pages and preserve the existing hierarchy when updating historical notes.
+6. Read the project's `context.md` page (or equivalent project summary) to orient yourself. If missing, create it when useful information is learned; do not generate empty placeholder notes.
 
 ## Space topology and task synchronization
 
@@ -29,7 +29,7 @@ Before adding or updating a task, identify the correct current week, inspect adj
 
 Before a Confluence write, discover the required operations, call `getConfluenceSpace` to confirm space ID and personal-space type, and call `getContentFormatGuide` using the relevant content-specific operation key (`createConfluencePage` or `updateConfluencePage`). Read referenced follow-up guidance when required. For existing pages, fetch the full body and current snapshot/draft token and preserve unaffected content, macros, and media. Use `private:true` on **every newly created page**. Read back saved content, check its hierarchy and view restriction, and confirm no duplicate page was made.
 
-Do not put legacy source paths or references to a local notes tree in Confluence content. Treat imported templates as available, but never invent a new structure when a matching template exists. Review text and attachments for secrets before writing; redact or exclude suspect material instead of sending it. If Atlassian MCP is unavailable or a write fails, report the failure and leave the durable note pending. Do not silently substitute a local per-project knowledge store. No destructive Confluence operations without explicit approval.
+Do not put local source paths in Confluence content. Use the matching Confluence template when one exists; never invent a new structure when a matching template exists. Review text and attachments for secrets before writing; redact or exclude suspect material instead of sending it. If Atlassian MCP is unavailable or a write fails, report the failure and leave the durable note pending. Do not silently substitute a local per-project knowledge store. No destructive Confluence operations without explicit approval.
 
 ## Documentation mode
 
@@ -44,7 +44,7 @@ Do not put legacy source paths or references to a local notes tree in Confluence
 
 For sessions linked to an issue, use the **actual Jira issue key** regardless of repository, for example `PE-123-2026-12-01-short-topic.md`. Find the key in the user's request or ask; never guess one. Do not impose a ticketless naming scheme without the user's decision. Until one is agreed, capture the facts in context or the relevant runbook/decision page and ask how to name a separate ticketless session page.
 
-A context page should concisely cover architecture, patterns, gotchas, past decisions, maintenance runbook links, open questions, and recent sessions. Session pages cover Goal, Work Done, Findings, and Next Steps. Decision pages cover Status, Context, Decision, Rationale, Alternatives, and Consequences. Investigation pages cover Problem, Hypotheses, Attempts, Root Cause, Resolution, and Prevention. Preserve useful imported frontmatter where applicable; new content may use Confluence headings and labels rather than mandatory YAML frontmatter.
+A context page should concisely cover architecture, patterns, gotchas, past decisions, maintenance runbook links, open questions, and recent sessions. Session pages cover Goal, Work Done, Findings, and Next Steps. Decision pages cover Status, Context, Decision, Rationale, Alternatives, and Consequences. Investigation pages cover Problem, Hypotheses, Attempts, Root Cause, Resolution, and Prevention. Preserve useful existing metadata where applicable; new content may use Confluence headings and labels rather than mandatory YAML frontmatter.
 
 For README edits, follow the `docs` skill and the project README's existing structure. Do not commit or merge as part of documentation mode unless separately authorized. When completing a session, report exactly which Confluence pages and README sections changed; never claim an unsuccessful write succeeded.
 

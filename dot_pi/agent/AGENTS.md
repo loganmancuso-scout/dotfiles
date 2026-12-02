@@ -18,7 +18,7 @@ Always search this exact space first for project context, prior decisions, runbo
 Maintain two complementary sources for every project:
 
 1. **Project `README.md`** in the project root: human-facing summary, deployment instructions, known issues, and open tasks. Use templates from the configured Confluence knowledge base; do not read or create local template files under `~/Documents/Notes/templates/`.
-2. **Private Confluence project pages** in the personal space above: durable AI context, decisions, sessions, investigations, runbooks, gotchas, templates, and open questions. Reuse an existing project page; create private classic pages only when needed. Never include credentials or legacy local source paths in a page. Apply labels and template metadata consistently, and preserve explicit Jira issue and Confluence page relationships.
+2. **Private Confluence project pages** in the personal space above: durable AI context, decisions, sessions, investigations, runbooks, gotchas, templates, and open questions. Reuse an existing project page; create private classic pages only when needed. Never include credentials or local source paths in a page. Apply labels and template metadata consistently, and preserve explicit Jira issue and Confluence page relationships.
 
 Resolve the project name from the nearest git root as below. At session start, read the project's `context.md` page (or equivalent project summary) if present, without summarizing it to the user. If absent, use `scribe` to bootstrap a private page when there is useful knowledge to retain. Search for the project page and child pages by title/ancestor before creating anything; use Atlassian MCP discovery, content-format guidance, and space lookup before writing. Set `private:true` on every created page and verify its saved body and hierarchy.
 
@@ -172,7 +172,7 @@ Look for this pattern proactively, not just when told to "go faster":
 ### When NOT to parallelize
 
 - Steps with a dependency chain (step 2 needs step 1's output) — serialize those.
-- Any mutating operation against shared state (infra changes, git history, migrations) — these stay serial and user-directed. Never run parallel mutating actions against the same target.
+- Any mutating operation against shared state (infra changes or git history) — these stay serial and user-directed. Never run parallel mutating actions against the same target.
 - Trivial work cheaper to just do directly than to spawn and wait for.
 
 ### How to do it

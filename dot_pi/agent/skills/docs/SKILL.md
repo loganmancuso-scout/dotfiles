@@ -130,7 +130,7 @@ Group under: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 - Use `> **Note:**` blockquotes for callouts — not bare bold on its own line
 - Tables for structured comparisons — not bullet lists of pairs
 - No trailing whitespace
-- For private Confluence notes, follow `scribe` for space lookup, content-format guidance, secret screening, and `private:true` on page creation; do not paste legacy local source paths into page bodies.
+- For private Confluence notes, follow `scribe` for space lookup, content-format guidance, secret screening, and `private:true` on page creation; do not paste local source paths into page bodies.
 
 ---
 

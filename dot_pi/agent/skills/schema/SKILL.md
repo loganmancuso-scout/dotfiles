@@ -7,7 +7,7 @@ description: >
 
 # Project knowledge structure
 
-The human-facing README lives in the project root. If information does not belong in Confluence, use the existing README or create documentation under `<project-root>/docs/`; do not use local template directories. Agent-only helper scripts and working artifacts belong under `<project-root>/agent/`. Durable AI-facing project knowledge lives in **private classic Confluence pages** in Logan Mancuso's personal knowledge-base space: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, homepage ID `612598028`). Search this space first. New pages must use `private:true`; reuse existing pages rather than duplicating them. Use imported templates and consistent labels/metadata for document type, project, status, topic, and Jira/Confluence relationships. See `/skill:scribe` for discovery, format guidance, secret screening, and verification before any write.
+The human-facing README lives in the project root. If information does not belong in Confluence, use the existing README or create documentation under `<project-root>/docs/`; do not use local template directories. Agent-only helper scripts and working artifacts belong under `<project-root>/agent/`. Durable AI-facing project knowledge lives in **private classic Confluence pages** in Logan Mancuso's personal knowledge-base space: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, homepage ID `612598028`). Search this space first. New pages must use `private:true`; reuse existing pages rather than duplicating them. Use Confluence templates and consistent labels/metadata for document type, project, status, topic, and Jira/Confluence relationships. See `/skill:scribe` for discovery, format guidance, secret screening, and verification before any write.
 
 ## Project identity
 
@@ -31,7 +31,7 @@ Use explicit links between weekly tasks, Jira issues, project context, decisions
 | Investigation | `<project> / investigations / <slug> / notes.md` and `handoff.md` |
 | Human-facing project guide | `<project-root>/README.md` (local repository, not a Confluence page) |
 
-Use the actual Jira issue key for linked work from **any** project (`PE-123 : short description` for Pi session titles). Do not invent an issue key. A ticketless *session-page naming convention* requires the user's decision; use an existing topical page temporarily or ask before creating a separate ticketless session page. Preserve existing imported note titles and nested directory pages.
+Use the actual Jira issue key for linked work from **any** project (`PE-123 : short description` for Pi session titles). Do not invent an issue key. A ticketless *session-page naming convention* requires the user's decision; use an existing topical page temporarily or ask before creating a separate ticketless session page. Preserve existing page titles and nested directory pages.
 
 ## Update triggers
 
@@ -47,4 +47,4 @@ Use the actual Jira issue key for linked work from **any** project (`PE-123 : sh
 | Deployment or known issues changed | Update the repository `README.md` |
 | Weekly task or Jira linkage changed | Update the appropriate Notepad calendar-week page, preserving labels and links |
 
-For context pages, keep architecture, patterns, links, runbook, open questions, and recent sessions concise. Session pages use Goal, Work Done, Findings, Next Steps; decisions use Status, Context, Decision, Rationale, Alternatives, Consequences. New pages do not need mandatory YAML frontmatter; retain it when editing imported archive pages. Use disposable local scratch for in-progress thinking, not durable local project records. Never include secret values or legacy local source paths in Confluence pages.
+For context pages, keep architecture, patterns, links, runbook, open questions, and recent sessions concise. Session pages use Goal, Work Done, Findings, Next Steps; decisions use Status, Context, Decision, Rationale, Alternatives, Consequences. New pages do not need mandatory YAML frontmatter; preserve useful metadata when editing existing pages. Use disposable local scratch for in-progress thinking, not durable local project records. Never include secret values or local source paths in Confluence pages.

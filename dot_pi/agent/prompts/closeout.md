@@ -26,7 +26,7 @@ Load the `scribe` skill. Using the work done this session:
 
 - Record a session summary (goal, work done, findings, next steps) in the private project hierarchy. For a Jira-linked session, use its actual issue key from the conversation, from any repository; never invent a key. If this is ticketless, ask for a naming decision before creating a new session page; relevant context/runbook pages may still be updated.
 - If a significant decision was made, add a private decision page and link it from the project context page.
-- Update any existing project `README.md` with project-facing changes (deployment steps, known issues, tasks); do not put credentials or legacy source paths in Confluence pages.
+- Update any existing project `README.md` with project-facing changes (deployment steps, known issues, tasks); do not put credentials or local source paths in Confluence pages.
 - If the current branch is not `main`, README changes must land on this branch (commit them here only after explicit authorization) — not directly on `main` after merging.
 
 ## 3. Merge to main
