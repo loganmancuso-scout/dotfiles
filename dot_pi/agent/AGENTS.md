@@ -22,6 +22,14 @@ Maintain two complementary sources for every project:
 
 Resolve the project name from the nearest git root as below. At session start, read the project's `context.md` page (or equivalent project summary) if present, without summarizing it to the user. If absent, use `scribe` to bootstrap a private page when there is useful knowledge to retain. Search for the project page and child pages by title/ancestor before creating anything; use Atlassian MCP discovery, content-format guidance, and space lookup before writing. Set `private:true` on every created page and verify its saved body and hierarchy.
 
+### Confluence knowledge-base topology
+
+Within the personal space, treat **Notepad** (currently page ID `1942978568`) as the day-to-day planning hub. Its calendar-week child or linked pages are the operational task records. Weekly pages commonly use labels such as `type/weekly`, `audience/human`, `time/year/YYYY`, `time/month/YYYY-MM`, and `time/week/YYYY-Www`, and link to adjacent weeks. Preserve that topology and existing metadata when editing.
+
+Project context, decisions, runbooks, investigations, templates, and session pages are supporting knowledge documents. Link them from task entries and weekly pages with explicit Confluence links. Link Jira work by issue key and URL; do not rely on unsearchable or ambiguous prose.
+
+When syncing tasks and Jira issues, locate the correct current week first, check adjacent weeks and existing task entries for duplicates, and preserve the page's existing content and tags. Read Jira status and summary before reporting a sync. Updating a Confluence task entry is allowed when requested, but changing Jira status, assigning work, closing issues, or marking work complete requires explicit user direction.
+
 ---
 
 ## Credentials & Secrets

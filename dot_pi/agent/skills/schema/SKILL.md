@@ -13,6 +13,12 @@ The human-facing README lives in the project root. If information does not belon
 
 Find the nearest `.git` root from `$PWD` and use its basename as the project name. If none exists, use the basename of `$PWD`. Search for that project page beneath Projects before creating one.
 
+## Space topology
+
+The personal space is the knowledge-base root. **Notepad** (currently page ID `1942978568`) is the daily planning hub. Calendar-week pages beneath or linked from it hold day-to-day tasks and commonly carry labels such as `type/weekly`, `audience/human`, `time/year/YYYY`, `time/month/YYYY-MM`, and `time/week/YYYY-Www`. Weekly pages should retain their previous/next-week links and existing metadata.
+
+Use explicit links between weekly tasks, Jira issues, project context, decisions, runbooks, investigations, and related documents. Before adding a task, inspect the current and adjacent week pages and search by Jira key/title to avoid duplicates. Jira synchronization reads issue summary/status, but Jira mutations require explicit user direction.
+
 ## Page hierarchy
 
 | Purpose | Existing-archive page title beneath `<project>` |
@@ -39,5 +45,6 @@ Use the actual Jira issue key for linked work from **any** project (`PE-123 : sh
 | Operational procedure changed | Update `runbook.md` and its context link |
 | Script worth rerunning | Put it under `<project-root>/scripts/` (or shared tooling repo); link from Confluence runbook |
 | Deployment or known issues changed | Update the repository `README.md` |
+| Weekly task or Jira linkage changed | Update the appropriate Notepad calendar-week page, preserving labels and links |
 
 For context pages, keep architecture, patterns, links, runbook, open questions, and recent sessions concise. Session pages use Goal, Work Done, Findings, Next Steps; decisions use Status, Context, Decision, Rationale, Alternatives, Consequences. New pages do not need mandatory YAML frontmatter; retain it when editing imported archive pages. Use disposable local scratch for in-progress thinking, not durable local project records. Never include secret values or legacy local source paths in Confluence pages.

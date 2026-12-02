@@ -19,6 +19,12 @@ Use Logan Mancuso's personal Confluence knowledge base first: https://scoutmotor
 5. The imported archive uses classic pages titled `<project> / <subdirectory> / <filename>.md` beneath corresponding project and directory pages. Preserve that hierarchy when updating historical notes. Use descriptive unique titles within the space for new pages.
 4. Read the project's `context.md` page (or equivalent project summary) to orient yourself. If missing, create it when useful information is learned; do not generate empty placeholder notes.
 
+## Space topology and task synchronization
+
+The personal space's **Notepad** page (currently ID `1942978568`) is the day-to-day planning hub. Calendar-week pages are operational task records and commonly use labels such as `type/weekly`, `audience/human`, `time/year/YYYY`, `time/month/YYYY-MM`, and `time/week/YYYY-Www`. Preserve links between adjacent weeks, existing tags, checkboxes, and frontmatter-style metadata.
+
+Before adding or updating a task, identify the correct current week, inspect adjacent weeks, and search for an existing task or Jira key. Link the task to the Jira issue by key and URL and link supporting Confluence documents explicitly. Read the Jira summary and status when syncing. Do not change Jira status, assignment, resolution, or completion state unless the user explicitly requests that Jira action; a Confluence task update alone is not permission to mutate Jira.
+
 ## Atlassian MCP write safety
 
 Before a Confluence write, discover the required operations, call `getConfluenceSpace` to confirm space ID and personal-space type, and call `getContentFormatGuide` using the relevant content-specific operation key (`createConfluencePage` or `updateConfluencePage`). Read referenced follow-up guidance when required. For existing pages, fetch the full body and current snapshot/draft token and preserve unaffected content, macros, and media. Use `private:true` on **every newly created page**. Read back saved content, check its hierarchy and view restriction, and confirm no duplicate page was made.
