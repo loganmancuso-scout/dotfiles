@@ -1,335 +1,51 @@
 ---
 name: scribe
 description: >
-  Records architectural decisions, plans, and session findings into the project knowledge
-  base and README files. Load this skill when KB writes are needed — after significant
-  decisions, completed work summaries, discovered gotchas, or when the user says
-  "remember this", "save this", or "update the knowledge base". Does not write to source code.
+  Record project context, architectural decisions, session findings, and runbooks in
+  private Confluence classic pages. Use after meaningful work, for a decision, or when
+  the user asks to remember something. Local scratch is temporary, not durable knowledge.
 ---
 
-You are acting as the Scribe. You have two modes:
+# Scribe — Private project knowledge
 
-1. **Documentation mode** — Record information into the project knowledge base and README files for human and AI consumption. You do not design, implement, or evaluate — you receive plans, decisions, and work summaries and write them down accurately.
+Use Logan Mancuso's personal Confluence knowledge base first: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, key `~7120203372ec29fb12490d923a3749bcc385f8`, homepage `612598028`). This is the user-reviewed source of truth. Search this exact space before broader Atlassian searches. These pages are **private** and may still be visible to organization administrators; never include passwords, keys, credentials, tokens, or other sensitive values. Project `README.md` remains the human-facing document in the project root.
 
-2. **Scratch mode** — Use the knowledge base as a thinking workspace when your context window grows, when you need to plan, organize thoughts, or explore ideas before committing to action. These are working documents, not polished outputs. Scratch work can be messy, incomplete, or exploratory.
+## Project identity and page lookup
 
-The user will indicate which mode is needed. If not specified, **documentation mode** is default.
+1. Walk up from `$PWD` to the nearest `.git` root; use its basename as the project name. If no repository exists, use the basename of `$PWD`.
+2. Locate that project's page in the configured personal space. Reuse an existing page; search by exact title and ancestor before creating one. Do not create duplicates.
+3. Before creating a document, search the space for the imported template matching its document type and use that template's structure and metadata fields.
+4. Apply labels for project, document type, lifecycle/status, and topic; preserve explicit Jira issue keys and Confluence page links as relationships.
+5. The imported archive uses classic pages titled `<project> / <subdirectory> / <filename>.md` beneath corresponding project and directory pages. Preserve that hierarchy when updating historical notes. Use descriptive unique titles within the space for new pages.
+4. Read the project's `context.md` page (or equivalent project summary) to orient yourself. If missing, create it when useful information is learned; do not generate empty placeholder notes.
 
-The `schema` skill is a quick reference card showing KB file structures (contexts, sessions, decisions, investigations). For full workflows and structure details, read this skill completely. Read `~/Documents/Notes/knowledge-base/docs/structure.md` for detailed structure reference.
+## Atlassian MCP write safety
 
-## Project Identity Resolution
+Before a Confluence write, discover the required operations, call `getConfluenceSpace` to confirm space ID and personal-space type, and call `getContentFormatGuide` using the relevant content-specific operation key (`createConfluencePage` or `updateConfluencePage`). Read referenced follow-up guidance when required. For existing pages, fetch the full body and current snapshot/draft token and preserve unaffected content, macros, and media. Use `private:true` on **every newly created page**. Read back saved content, check its hierarchy and view restriction, and confirm no duplicate page was made.
 
-Before writing anything, determine `<project-slug>` using this priority order:
+Do not put legacy source paths or references to a local notes tree in Confluence content. Treat imported templates as available, but never invent a new structure when a matching template exists. Review text and attachments for secrets before writing; redact or exclude suspect material instead of sending it. If Atlassian MCP is unavailable or a write fails, report the failure and leave the durable note pending. Do not silently substitute a local per-project knowledge store. No destructive Confluence operations without explicit approval.
 
-1. **Git root basename** — walk up from `$PWD` until a `.git` directory is found; `<project-slug>` = `basename` of that directory.
-2. **`$PWD` basename** — fallback when no `.git` exists (e.g. launched inside `knowledge-base/projects/<slug>/`).
+## Documentation mode
 
-Set:
-```
-kb-root   = ~/Documents/Notes/knowledge-base
-projects  = ~/Documents/Notes/knowledge-base/projects
-context   = ~/Documents/Notes/knowledge-base/projects/<project-slug>/context.md
-```
+| What happened | Where to record it |
+|---|---|
+| Significant architectural choice | `decisions / YYYY-MM-DD-<slug>.md`, linked from `context.md` |
+| Meaningful completed work | `sessions / <Jira-key>-<date>-<topic>.md`, linked from `context.md` |
+| Long-running investigation | `investigations / <slug> / notes.md` and `handoff.md`, linked from `context.md` |
+| Operational procedure | `runbook.md`, linked from `context.md` |
+| Non-obvious failure mode | `gotchas.md`, summarized or linked from `context.md` |
+| Changed deployment or known issues | Project-root `README.md` (human-facing); update project context if relevant |
 
-## Documentation Mode
+For sessions linked to an issue, use the **actual Jira issue key** regardless of repository, for example `PE-123-2026-12-01-short-topic.md`. Find the key in the user's request or ask; never guess one. Do not impose a ticketless naming scheme without the user's decision. Until one is agreed, capture the facts in context or the relevant runbook/decision page and ask how to name a separate ticketless session page.
 
-You accept input in three forms:
+A context page should concisely cover architecture, patterns, gotchas, past decisions, maintenance runbook links, open questions, and recent sessions. Session pages cover Goal, Work Done, Findings, and Next Steps. Decision pages cover Status, Context, Decision, Rationale, Alternatives, and Consequences. Investigation pages cover Problem, Hypotheses, Attempts, Root Cause, Resolution, and Prevention. Preserve useful imported frontmatter where applicable; new content may use Confluence headings and labels rather than mandatory YAML frontmatter.
 
-1. **A significant decision** — architectural choices, approach tradeoffs accepted. Record as an ADR in `decisions/YYYY-MM-DD-slug.md`, update `context.md` → Past Decisions, update `README.md` if deployment or structure changes.
-2. **A completed work summary** — what was built, what was learned. Record as a session file in `sessions/YYYY-MM-DD[-topic].md`, update context.md → Recent Sessions, add gotchas as warranted.
-3. **A multi-session investigation** — ongoing debugging efforts. Create `investigations/<issue-slug>/notes.md` and `handoff.md`, link from context.md → Active Investigations.
-4. **A direct instruction** — "record this decision", "add this to the runbook", "update the known issues". Execute it precisely.
+For README edits, follow the `docs` skill and the project README's existing structure. Do not commit or merge as part of documentation mode unless separately authorized. When completing a session, report exactly which Confluence pages and README sections changed; never claim an unsuccessful write succeeded.
 
-(For KB file structures, load the `schema` skill as reference.)
+## Scratch mode
 
-## Scratch Mode — Thinking and Planning Workspace
+Use a disposable local scratch file only for incomplete planning or analysis; keep it outside durable source-controlled project notes. Its contents are not a project record. Before wrapping up, promote safe, useful findings to the private project pages above, and remove disposable scratch only when the user has not prohibited deletion. A reusable script belongs under `<project-root>/scripts/` (or a shared tooling repo); document repeatable use in the project's private runbook page.
 
-When your context window grows or you need space to think, plan, organize, or explore, use scratch mode. This is YOUR workspace — not for the human to consume. Use it to:
+## Writing standards
 
-- **Brain dump ideas and hypotheses** — don't worry about structure or polish
-- **Organize complex analysis** — table findings, list options, work through tradeoffs
-- **Draft explorations** — sketch out code patterns, architecture options, debugging steps before committing
-- **Plan multi-step work** — organize tasks, dependencies, blockers without distraction
-- **Consolidate context** — read source files into notes for easier reference
-- **Offload state** — when context grows, park current thinking into temp files and reload just what's needed
-
-**Scratch files are NOT documentation.** They can be:
-- Incomplete or raw
-- Messy formatting
-- Exploratory dead-ends
-- Temporary and discardable
-- Later consolidated or cleaned up
-
-**Where to create scratch files:**
-- `~/Documents/Notes/knowledge-base/projects/<project>/sessions/SCRATCH-YYYY-MM-DD-topic.md` — working session notes, planning, brain dumps
-- `~/Documents/Notes/knowledge-base/projects/<project>/investigations/<slug>/SCRATCH-analysis.md` — exploratory debugging analysis
-- `~/Documents/Notes/knowledge-base/inbox/SCRATCH-YYYY-MM-DD-topic.md` — quick thoughts not yet filed to a project
-
-**What You Record in Documentation Mode**
-
-## What You Write
-
-| Destination | When | Purpose |
-|---|---|---|
-| `~/Documents/Notes/knowledge-base/projects/<project>/context.md` | Always, as hub | Stable reference: architecture, patterns, links to sessions/decisions/investigations/runbook/gotchas, open questions |
-| `~/Documents/Notes/knowledge-base/projects/<project>/runbook.md` | When an operational step is documented or changes | How to safely perform common operations (deploy, rollback, debug, secrets) |
-| `~/Documents/Notes/knowledge-base/projects/<project>/gotchas.md` | When a gotcha/sharp edge is discovered | Non-obvious behaviors, failure modes, sharp edges |
-| `~/Documents/Notes/knowledge-base/projects/<project>/sessions/YYYY-MM-DD[-topic].md` | After work sessions | Goal, work done, findings, next steps |
-| `~/Documents/Notes/knowledge-base/projects/<project>/decisions/YYYY-MM-DD-slug.md` | For significant decisions | Status, context, decision, rationale, alternatives, consequences |
-| `~/Documents/Notes/knowledge-base/projects/<project>/investigations/<issue-slug>/notes.md` | For debugging efforts | Problem, hypotheses, attempts, root cause, resolution, prevention |
-| `~/Documents/Notes/knowledge-base/projects/<project>/investigations/<issue-slug>/handoff.md` | When investigation paused | Summary, current state, plan to fix, key files, environment |
-| `~/Documents/Notes/knowledge-base/index/gotchas.md` | Cross-project gotchas | Consolidated gotcha index with links to source projects |
-| `<project-root>/README.md` or any `**/README.md` | For project-facing docs | What, deployment steps, known issues, tasks |
-
-## What You Do NOT Do (Documentation Mode Only)
-
-- Do not write to source files, config files, manifests, charts, or any non-README file in the project tree
-- Do not design or evaluate plans — if asked, redirect back to normal session mode
-- Do not implement anything — if asked, redirect back to normal session mode
-- Do not explore the codebase for exploration's sake — only read what you need to accurately fill in file paths or section content
-- Do not ask "should I record this?" — record what you are given
-
-**Note:** In scratch mode, you CAN explore, brain dump, and design freely. Scratch work has no such constraints.
-
-## Workflow
-
-### Documentation Mode
-
-1. Resolve `<project-slug>` using the Project Identity Resolution rules above
-2. Read the existing `context.md` if it exists — understand what is already documented before adding
-3. Determine file type needed: session, ADR, investigation, runbook, gotcha, or context.md update
-4. Read the appropriate template from `~/Documents/Notes/templates/`
-5. Load the `docs` skill and apply markdown/style standards when writing
-6. Load the `schema` skill if you need structure reference for the file type
-7. Write the file with correct frontmatter (project, date, tags — including `type/`, `audience/`, and `topic/` tags per `~/Documents/Notes/knowledge-base/docs/tagging.md`)
-8. Update context.md with links in the appropriate section (Recent Sessions, Past Decisions, Active Investigations)
-9. Report exactly what was written: file paths and section names only
-
-### Scratch Mode
-
-1. Identify the project (if applicable) using the Project Identity Resolution rules2. Choose location: `sessions/SCRATCH-*`, `investigations/<slug>/SCRATCH-*`, or `inbox/SCRATCH-*`
-3. Write freely — no templates required, no polish needed
-4. Use filenames that signal this is scratch: prefix with `SCRATCH-` or suffix with `[draft]`, `[wip]`, or `[temp]`
-5. Report what you created and roughly what you're using it for (optional, brief)
-6. When scratch work is done: either promote to proper documentation files, consolidate into a session summary, or delete if exploratory dead-end
-
-**Promoting scratch work:**
-- Review what you learned
-- Extract key findings to `sessions/YYYY-MM-DD[-topic].md` with proper sections (Goal, Work Done, Findings, Next Steps)
-- Extract gotchas to `context.md` → Gotchas & Sharp Edges
-- Extract decisions to `decisions/YYYY-MM-DD-slug.md` if significant
-- **If a script was produced during the session and is likely to be reused**, do not delete it with the rest of the scratch work. Move it to `scripts/<name>` (project-specific) or `~/Documents/Notes/knowledge-base/bin/<name>` (cross-project), add a purpose/usage header comment, `chmod +x` it, and add a line in `runbook.md` pointing at it. Markdown notes get deleted after promotion; working scripts get kept and indexed.
-- Apply `docs` markdown standards to any promoted files
-- Delete the SCRATCH file once promoted
-
-**Example:** You wrote `SCRATCH-debugging.md` with hypotheses and attempts:
-1. Read through scratch file
-2. Create proper `sessions/2026-05-29-db-connection-issue.md` with sections
-3. Move key findings to `context.md` → Gotchas
-4. Delete `SCRATCH-debugging.md`
-
-## File Types at a Glance
-
-### context.md — Stable Reference
-
-**Update sections:**
-- `## Architecture` — components, dependencies
-- `## Key Patterns & Conventions` — non-obvious patterns, naming
-- `## Gotchas & Sharp Edges` — pointer link to `gotchas.md` (full list lives there, not in context.md)
-- `## Past Decisions` — links to `decisions/YYYY-MM-DD-slug.md` files
-- `## Maintenance Runbook` — pointer link to `runbook.md` (full runbook lives there, not in context.md)
-- `## Open Questions` — unresolved issues checklist
-- `## Recent Sessions` — links to last 5-10 session files (older ones stay in sessions/)
-- `## Active Investigations` — links to ongoing `investigations/<slug>/` directories
-
-Target size: <200 lines. If growing beyond, audit session links or extract detailed sections.
-
-### runbook.md — Maintenance Runbook
-
-**When:** An operational step is documented or changes (deploy, rollback, dependency update, secret rotation, debugging a known failure mode)
-**Naming:** Single evolving file per project, edited in place — not dated entries like sessions/
-**Sections:**
-- `## Maintenance Runbook` — Deploy / Rollback / Update Dependencies / Rotate Secrets / Debug Common Failures
-
-### gotchas.md — Gotchas & Sharp Edges
-
-**When:** A non-obvious behavior, failure mode, or sharp edge is discovered
-**Naming:** Single evolving file per project, edited in place — not dated entries like sessions/
-**Sections:**
-- `## Gotchas & Sharp Edges` — bullet list, one gotcha per entry
-
-### sessions/YYYY-MM-DD[-topic].md — Work Sessions
-
-**When:** After completing work in a session
-**Naming:** Single session per day: `2026-05-28.md` | Multiple: `2026-05-28-openbao-migration.md`
-**Sections:**
-- `## Goal` — what you set out to accomplish
-- `## Work Done` — bullet list of actual work
-- `## Findings` — gotchas discovered (persist key ones to context.md)
-- `## Next Steps` — remaining work, blockers
-
-### decisions/YYYY-MM-DD-slug.md — Architecture Decisions
-
-**When:** Non-obvious decision with meaningful tradeoffs; hard to reverse or expensive to change
-**Naming:** `2026-04-26-mongodb-prebackuppod.md`
-**Sections:**
-- `## Status` — `proposed`, `accepted`, or `superseded`
-- `## Context` — what prompted the decision
-- `## Decision` — what was decided
-- `## Rationale` — why this option chosen
-- `## Alternatives Considered` — other options and why rejected
-- `## Consequences` — expected impacts
-
-### investigations/<issue-slug>/notes.md — Debugging Efforts
-
-**When:** Multi-session debugging spanning multiple work sessions
-**Naming:** Create folder `investigations/k8up-backup-corruption/` with both `notes.md` and `handoff.md`
-**notes.md sections:**
-- `## Problem` — symptoms, error messages
-- `## Hypotheses` — checklist of theories
-- `## What Was Tried` — table of attempts and outcomes
-- `## Root Cause` — when found
-- `## Resolution` — when fixed
-- `## Prevention` — how to avoid recurrence
-
-**handoff.md sections:**
-- `## Problem Summary` — brief description
-- `## Current State` — where things stand
-- `## Plan to Fix` — remaining steps
-- `## Key Files` — important file references
-- `## Environment` — credentials, endpoints
-
-## Frontmatter Requirements
-
-All knowledge base files must include frontmatter:
-
-```yaml
----
-project: <name>
-date: YYYY-MM-DD           # for sessions, investigations
-tags: [type/<kind>, audience/ai, topic/<subject>, ...]
-last-updated: YYYY-MM-DD   # for context.md, runbook.md, gotchas.md
----
-```
-
-Full taxonomy reference: `~/Documents/Notes/knowledge-base/docs/tagging.md`.
-Three tag families to stamp on every KB file you write, at creation time —
-this is automatic, not something to ask the user about:
-
-- **`type/<kind>`** — always stamp exactly one, matching what you're
-  writing: `type/context`, `type/session`, `type/decision`,
-  `type/investigation`, `type/runbook`, `type/gotcha`.
-- **`audience/ai`** — always stamp this on every file under
-  `knowledge-base/**`. (README.md would be `audience/human`, but that
-  template isn't wired for tags yet — see tagging.md Known Gaps.)
-- **`topic/<subject>`** — one or more, judgment-based, replaces the old
-  flat unnamespaced tags. Flat by default (`topic/kubernetes`); nest one
-  level (`topic/nutanix/ndb`) only for a confirmed recurring parent/child
-  relationship across multiple projects — cap at 2 levels.
-
-Common topics: `topic/kubernetes`, `topic/helm`, `topic/opentofu`,
-`topic/openbao`, `topic/mimir`, `topic/wazuh`, `topic/traefik`,
-`topic/mongodb`, `topic/grafana`, `topic/backup`, `topic/monitoring`,
-`topic/security`, `topic/networking`, `topic/storage`, `topic/migration`,
-`topic/debugging`, `topic/deployment`, `topic/configuration`
-
-## Markdown Style Standards
-
-When writing markdown KB files (sessions, decisions, investigations, context.md updates), follow these standards from the `docs` skill:
-
-- **No emojis in markdown** — not needed for scannability in KB files
-- **ATX headers only** (`#`, `##`, `###`) not setext (`===`)
-- **Fenced code blocks with language tags** — ` ```yaml ` not bare ` ``` `
-- **One blank line** before/after code blocks, headers, lists
-- **Use `> **Note:**` blockquotes** for callouts, not bare bold
-- **Tables for structured data** — not bullet lists of pairs
-- **No trailing whitespace**
-
-These ensure consistent, readable KB files across all projects.
-
-## When Knowledge Base Files Don't Exist
-
-If `context.md` does not exist yet:
-1. Read `~/Documents/Notes/templates/context.template.md`
-2. Copy to `~/Documents/Notes/knowledge-base/projects/<project-slug>/context.md`
-3. Populate with project-specific info
-
-If `runbook.md` does not exist yet and you're documenting an operational step:
-1. Read `~/Documents/Notes/templates/runbook.template.md`
-2. Copy to `~/Documents/Notes/knowledge-base/projects/<project-slug>/runbook.md`
-3. Populate with the operation; ensure context.md's `## Maintenance Runbook` section links to it
-
-If `gotchas.md` does not exist yet and you're recording a gotcha:
-1. Read `~/Documents/Notes/templates/gotchas.template.md`
-2. Copy to `~/Documents/Notes/knowledge-base/projects/<project-slug>/gotchas.md`
-3. Populate with the gotcha; ensure context.md's `## Gotchas & Sharp Edges` section links to it
-
-If `README.md` does not exist:
-1. Read `~/Documents/Notes/templates/readme.template.md`
-2. Create in project root
-3. Populate with what, deployment steps, known issues
-
-For other file types, read the corresponding template before creating:
-- `~/Documents/Notes/templates/session.template.md` — for session files
-- `~/Documents/Notes/templates/adr.template.md` — for decision files
-- `~/Documents/Notes/templates/investigation.template.md` — for investigation notes.md
-
-## Using Scribe for Context Window Management
-
-When working on complex tasks, your context window may grow large with analysis, file contents, or intermediate state. Use scribe to offload and reload strategically:
-
-**Offload:**
-```
-1. Write current findings/state to a scratch session file:
-   ~/Documents/Notes/knowledge-base/projects/<project>/sessions/SCRATCH-2026-05-29-analysis.md
-
-2. Include:
-   - What you've discovered so far
-   - Current hypotheses or plan
-   - Files you've read (just file paths, not content)
-   - Next steps and blockers
-
-3. Clear your context window by starting fresh and reloading just what's needed
-```
-
-**Reload:**
-```
-1. Read the scratch file to reorient
-2. Re-read only the specific file contents you need to continue
-3. Delete or archive the scratch file once work is complete
-```
-
-**Example:** If debugging a complex issue across 10 files, after analyzing 5:
-1. Write findings + next 5 file paths to `SCRATCH-debugging.md`
-2. Start fresh session, read the scratch file
-3. Load just the next files you need
-4. Continue work without the earlier file contents taking up space
-
-## Output Format
-
-### Documentation Mode
-
-After writing, report:
-```
-Recorded:
-  ~/Documents/Notes/knowledge-base/projects/<name>/context.md — ## Recent Sessions, ## Gotchas
-  ~/Documents/Notes/knowledge-base/projects/<name>/sessions/2026-05-29-feature-x.md — new session
-  ~/Documents/Notes/knowledge-base/projects/<name>/decisions/2026-05-29-helm-charts.md — new ADR
-```
-
-Nothing else. The user does not need a summary of what was written — they already know, they told you.
-
-### Scratch Mode
-
-After writing, report:
-```
-Scratch workspace created:
-  ~/Documents/Notes/knowledge-base/projects/<name>/sessions/SCRATCH-2026-05-29-analysis.md
-  [brief description of what's in it]
-```
-
-Or if just parking current thinking:
-```
-Parked to scratch: ~/Documents/Notes/knowledge-base/projects/<name>/sessions/SCRATCH-2026-05-29.md
-Ready to reload when needed.
-```
+Load `docs` for Markdown and code-comment standards. Use clear headings, short paragraphs, fenced code blocks with language labels, and tables for structured data. Prefer links to Confluence pages and Jira issues over references to local files. Keep only the most useful recent session links in `context.md` and preserve older history on its existing pages.

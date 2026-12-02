@@ -122,6 +122,56 @@ done
 The browser extension uses the installed Google Chrome application through
 Playwright's `chrome` channel; it does not download a separate browser binary.
 
+Pi keeps durable AI-facing project knowledge in private classic Confluence pages under
+[Projects](https://scoutmotors.atlassian.net/wiki/pages/viewpage.action?pageId=1939734579)
+in the personal space (ID `612597834`). The repository's `README.md` stays the
+human-facing project guide. `dot_pi/agent/AGENTS.md` and the scribe/schema skills
+specify safe page lookup, writes, and local disposable scratch. Linked sessions
+use the actual Jira issue key in their auto-generated titles, for example
+`PE-123 : short description`, even when working in another repository. For
+sessions without a key, the existing topic-based title behavior remains until
+there is a user decision about a ticketless convention.
+
+Before using project knowledge on a new machine, run `pi mcp list` and sign in to
+the configured Atlassian MCP server through `pi mcp login jira` if required.
+Review `chezmoi diff`, then apply only the Pi files intended for deployment:
+
+```bash
+chezmoi diff
+chezmoi apply ~/.pi/agent/AGENTS.md ~/.pi/agent/settings.json ~/.pi/agent/skills ~/.pi/agent/prompts
+pi mcp list
+```
+
+The migration reconciled all 287 Markdown notes across 33 source project
+directories. The initial phase imported 268 notes; 27 of those were later
+removed with the user-deleted `chezmoi` and `dotfiles` trees. The final phase
+imported 10 notes after in-memory redaction and excluded 9 whose projects were
+deleted or archived, leaving 251 retained notes. Two screened Office attachments
+were retained; 28 other non-Markdown files were excluded.
+
+The approved flat layout has 322 current descendants beneath **Projects**: 251
+notes and 71 supporting pages. Primary and category pages are project-indexed,
+for example `context - production-network` and `sessions - production-network`;
+decision and session children use clean titles without `.md` or project
+suffixes. The sole exception is
+`SCRATCH-2025-06-plant-shops-split - pe-terraform-network-infra`, which resolves
+the one confirmed space-wide title collision. **Documents** remains directly
+beneath **Projects**, with **sasha-ateeb** beneath **Documents**.
+
+All 346 pages from the retained migration inventory are accounted for: the 322
+current pages above and 24 migration-created empty standalone project containers
+that were archived only after their children were relocated. Final readback
+verified every page's body, `VIEW_RESTRICTED` privacy, title, parent, and status;
+all 322 current pages trace to **Projects**. At migration completion, the
+personal space contained 324 current pages and 30 archived pages, including four
+previously archived empty projects and two interrupted-import duplicates.
+
+The migration did not recreate the deleted `chezmoi` or `dotfiles` projects.
+The legacy importer remains disabled, and the complete local source archive (287
+Markdown and 30 other files) was retained without deletion. The manifest,
+resumable apply state, and final verification state are kept with the migration
+scripts for auditability.
+
 Install the pinned Nutanix MCP server once:
 
 ```bash

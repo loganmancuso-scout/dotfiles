@@ -2,7 +2,7 @@
 name: docs
 description: >
   Documentation writing standards and conventions. Covers inline code comments,
-  JSDoc/docstrings, API docs, READMEs, changelogs, and markdown files.
+  JSDoc/docstrings, API docs, READMEs, changelogs, and Confluence project pages.
   Load this skill when writing or updating any documentation — in code or in markdown.
 ---
 
@@ -18,7 +18,7 @@ Apply these standards to all documentation written in this session.
 - TODO / FIXME / NOTE comments
 - Any text embedded in source files
 
-**In markdown files (README.md, Notes, changelogs, guides): emojis are fine** — use them where they aid scannability and don't clutter.
+**In Markdown files and Confluence pages (README, project notes, changelogs, guides): emojis are fine** — use them where they aid scannability and don't clutter.
 
 **If you encounter emojis in existing code comments or source files, remove them** and replace with plain text labels:
 - `📝 Note:` → `Note:`
@@ -120,7 +120,7 @@ Group under: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 
 ---
 
-## General Markdown Style
+## Markdown and Confluence Page Style
 
 - ATX headers (`#`, `##`) not setext (`===`, `---`)
 - Fenced code blocks with language tag: ` ```yaml ` not bare ` ``` `
@@ -130,6 +130,7 @@ Group under: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
 - Use `> **Note:**` blockquotes for callouts — not bare bold on its own line
 - Tables for structured comparisons — not bullet lists of pairs
 - No trailing whitespace
+- For private Confluence notes, follow `scribe` for space lookup, content-format guidance, secret screening, and `private:true` on page creation; do not paste legacy local source paths into page bodies.
 
 ---
 

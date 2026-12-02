@@ -1,96 +1,43 @@
 ---
 name: schema
 description: >
-  Knowledge base schema reference. Quick-lookup guide for KB file paths, naming
-  conventions, and update triggers. Shows WHERE things live and WHEN to update them.
-  For full file schemas and detailed structure, load /skill:scribe or read the templates
-  in ~/Documents/Notes/templates/. This skill is a path reference, not a workflow executor.
+  Quick reference for private Confluence project page hierarchy, names, and update triggers.
+  Use scribe for the write workflow and docs for authoring standards.
 ---
 
-**Quick path reference for the KB system. For file schemas and workflows, load `/skill:scribe`.**
+# Project knowledge structure
 
-Two-layer system:
-- `<project-root>/README.md` — human-facing deployment guide
-- `~/Documents/Notes/knowledge-base/projects/<project-slug>/context.md` — AI-facing institutional memory
-- `~/Documents/Notes/knowledge-base/projects/<project-slug>/decisions/` — Architecture Decision Records
-- `~/Documents/Notes/knowledge-base/projects/<project-slug>/sessions/` — Work session logs
-- `~/Documents/Notes/knowledge-base/projects/<project-slug>/investigations/` — Multi-session debugging
+The human-facing README lives in the project root. Durable AI-facing project knowledge lives in **private classic Confluence pages** in Logan Mancuso's personal knowledge-base space: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, homepage ID `612598028`). Search this space first. New pages must use `private:true`; reuse existing pages rather than duplicating them. Use imported templates and consistent labels/metadata for document type, project, status, topic, and Jira/Confluence relationships. See `/skill:scribe` for discovery, format guidance, secret screening, and verification before any write.
 
----
+## Project identity
 
-## Project Identity Resolution
+Find the nearest `.git` root from `$PWD` and use its basename as the project name. If none exists, use the basename of `$PWD`. Search for that project page beneath Projects before creating one.
 
-Determine `<project-slug>` in this priority order:
+## Page hierarchy
 
-1. `basename` of the nearest `.git` root (walk up from `$PWD`)
-2. `basename` of `$PWD` (fallback for no-git sessions launched inside `knowledge-base/projects/<slug>/`)
-
----
-
-## File Paths
-
-| File | Path |
+| Purpose | Existing-archive page title beneath `<project>` |
 |---|---|
-| Context | `~/Documents/Notes/knowledge-base/projects/<project-slug>/context.md` |
-| README | `<project-root>/README.md` |
-| Runbook | `~/Documents/Notes/knowledge-base/projects/<project-slug>/runbook.md` |
-| Gotchas | `~/Documents/Notes/knowledge-base/projects/<project-slug>/gotchas.md` |
-| Decision | `~/Documents/Notes/knowledge-base/projects/<project-slug>/decisions/YYYY-MM-DD-<slug>.md` |
-| Session | `~/Documents/Notes/knowledge-base/projects/<project-slug>/sessions/YYYY-MM-DD[-topic].md` |
-| Investigation | `~/Documents/Notes/knowledge-base/projects/<project-slug>/investigations/<slug>/notes.md` |
-| Scratch | `~/Documents/Notes/knowledge-base/projects/<project-slug>/sessions/SCRATCH-YYYY-MM-DD-topic.md` |
-| Inbox scratch | `~/Documents/Notes/knowledge-base/inbox/SCRATCH-YYYY-MM-DD-topic.md` |
-| Reusable project script | `~/Documents/Notes/knowledge-base/projects/<project-slug>/scripts/<name>` |
-| Cross-project tooling | `~/Documents/Notes/knowledge-base/bin/<name>` |
-| Cross-project gotchas index | `~/Documents/Notes/knowledge-base/index/gotchas.md` (pending retirement — see tagging.md) |
-| KB structure reference | `~/Documents/Notes/knowledge-base/docs/structure.md` |
-| Tagging taxonomy reference | `~/Documents/Notes/knowledge-base/docs/tagging.md` |
+| Project summary / context | `<project> / context.md` |
+| Operational procedures | `<project> / runbook.md` |
+| Gotchas | `<project> / gotchas.md` |
+| Decision | `<project> / decisions / YYYY-MM-DD-<slug>.md` |
+| Jira-linked session | `<project> / sessions / <Jira-key>-YYYY-MM-DD-<topic>.md` |
+| Investigation | `<project> / investigations / <slug> / notes.md` and `handoff.md` |
+| Human-facing project guide | `<project-root>/README.md` (local repository, not a Confluence page) |
 
-Templates live in `~/Documents/Notes/templates/` — always read the template before creating a new file.
+Use the actual Jira issue key for linked work from **any** project (`PE-123 : short description` for Pi session titles). Do not invent an issue key. A ticketless *session-page naming convention* requires the user's decision; use an existing topical page temporarily or ask before creating a separate ticketless session page. Preserve existing imported note titles and nested directory pages.
 
----
+## Update triggers
 
-## Scratch Workspace
-
-Use the KB as a scratch workspace when you need to think, plan, or offload context. Scratch files are temporary — they are not polished documentation.
-
-**When to create scratch files:**
-- Planning a complex multi-step task before presenting it to the user
-- Parking intermediate analysis when your context window grows
-- Exploring options or hypotheses before committing to an approach
-
-**Where:** `sessions/SCRATCH-YYYY-MM-DD-topic.md` — prefix with `SCRATCH-` to signal temporary
-
-**After scratch work is done:** extract key findings to proper session, decision, or context files, then delete the scratch file.
-
----
-
-## Update Triggers
-
-| Trigger | Action |
+| Event | Action |
 |---|---|
-| Gotcha discovered | Add to `gotchas.md` (create from template if missing); ensure `context.md` → `## Gotchas & Sharp Edges` links to it |
-| Significant decision | Create ADR in `decisions/`, index in `context.md` → `## Past Decisions` |
-| Work completed | Create session in `sessions/`, link in `context.md` → `## Recent Sessions` |
-| Architecture change | Update `context.md` → `## Architecture` |
-| Pattern identified | Update `context.md` → `## Key Patterns & Conventions` |
-| Question unresolved | Add to `context.md` → `## Open Questions` |
-| Operation documented | Update `runbook.md` (create from template if missing); ensure `context.md` → `## Maintenance Runbook` links to it |
-| Reusable script written | Save under `scripts/` (project) or `bin/` (cross-project) — not `/tmp`; add a line in `runbook.md` pointing at it. See `AGENTS.md` → Work Artifacts |
-| Deployment steps change | Update `README.md` → `## Deployment Instructions` |
-| Known issue found/resolved | Update `README.md` → `### Known Issues` |
-| Any KB file created | Stamp `type/`, `audience/`, and `topic/` tags per `knowledge-base/docs/tagging.md` |
+| Work completed | Add a session page and link it from `context.md` if a Jira issue key is available |
+| Architecture changed | Update `context.md` → Architecture |
+| Significant decision | Add a decision page; link from `context.md` → Past Decisions |
+| Gotcha discovered | Update `gotchas.md`; summarize or link in `context.md` |
+| Ongoing investigation | Update investigation notes and handoff, linked from context |
+| Operational procedure changed | Update `runbook.md` and its context link |
+| Script worth rerunning | Put it under `<project-root>/scripts/` (or shared tooling repo); link from Confluence runbook |
+| Deployment or known issues changed | Update the repository `README.md` |
 
----
-
-## Path Resolution
-
-```
-project-slug  = basename(nearest .git)  OR  basename($PWD)
-kb-root       = ~/Documents/Notes/knowledge-base
-projects-dir  = ~/Documents/Notes/knowledge-base/projects
-context-path  = ~/Documents/Notes/knowledge-base/projects/<project-slug>/context.md
-decisions-dir = ~/Documents/Notes/knowledge-base/projects/<project-slug>/decisions/
-sessions-dir  = ~/Documents/Notes/knowledge-base/projects/<project-slug>/sessions/
-invest-dir    = ~/Documents/Notes/knowledge-base/projects/<project-slug>/investigations/
-```
+For context pages, keep architecture, patterns, links, runbook, open questions, and recent sessions concise. Session pages use Goal, Work Done, Findings, Next Steps; decisions use Status, Context, Decision, Rationale, Alternatives, Consequences. New pages do not need mandatory YAML frontmatter; retain it when editing imported archive pages. Use disposable local scratch for in-progress thinking, not durable local project records. Never include secret values or legacy local source paths in Confluence pages.

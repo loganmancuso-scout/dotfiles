@@ -4,35 +4,23 @@ These instructions apply to every pi session, regardless of working directory or
 
 ---
 
-## Knowledge Base Protocol
+## Knowledge Protocol
 
-You maintain a two-layer knowledge system for every project you work on.
+The first and authoritative knowledge source is Logan Mancuso's personal Confluence space:
 
-### Layer 1 — Project README.md (human-facing)
+- Space URL: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028
+- Space ID: `612597834`
+- Space key: `~7120203372ec29fb12490d923a3749bcc385f8`
+- Homepage ID: `612598028`
 
-Located in the project root. Written for humans. Keep it current as you work.
+Always search this exact space first for project context, prior decisions, runbooks, investigations, templates, and related documents. It is the user-reviewed knowledge base. Only broaden an Atlassian search after the exact-space search has been performed and found insufficient results.
 
-Covers:
-- What the project is and what it does
-- Deployment instructions (pre, deploy, post steps)
-- Known issues and open tasks
+Maintain two complementary sources for every project:
 
-Use the template structure from `~/Documents/Notes/templates/readme.template.md` if no README exists.
+1. **Project `README.md`** in the project root: human-facing summary, deployment instructions, known issues, and open tasks. Use `~/Documents/Notes/templates/readme.template.md` if one does not exist.
+2. **Private Confluence project pages** in the personal space above: durable AI context, decisions, sessions, investigations, runbooks, gotchas, templates, and open questions. Reuse an existing project page; create private classic pages only when needed. Never include credentials or legacy local source paths in a page. Apply labels and template metadata consistently, and preserve explicit Jira issue and Confluence page relationships.
 
-### Layer 2 — AI Context File (AI-facing)
-
-Located at: `~/Documents/Notes/knowledge-base/projects/<project-name>/context.md`
-
-This is YOUR knowledge base — institutional memory written by you, for you. It is not for humans to consume directly. Read it at the start of every session in the current project.
-
-Covers:
-- Architecture and component relationships
-- Key patterns and conventions in this codebase
-- Gotchas, sharp edges, and non-obvious behaviors
-- Past decisions and the reasoning behind them
-- Maintenance runbook (how to safely make common changes)
-- Open questions and unresolved issues
-- Session history (brief dated entries of what was done)
+Resolve the project name from the nearest git root as below. At session start, read the project's `context.md` page (or equivalent project summary) if present, without summarizing it to the user. If absent, use `scribe` to bootstrap a private page when there is useful knowledge to retain. Search for the project page and child pages by title/ancestor before creating anything; use Atlassian MCP discovery, content-format guidance, and space lookup before writing. Set `private:true` on every created page and verify its saved body and hierarchy.
 
 ---
 
@@ -42,6 +30,8 @@ Never ask the user to paste a password, token, API key, or other credential, and
 
 - `op` is the tool for passwords, API keys, tokens, and vault items. The `1password` MCP server is a *different, narrower* tool — it only manages 1Password Environments (`.env`-style variable sets) and cannot read arbitrary vault items. Don't reach for it when the task is "get me a password."
 - Load the `secrets` skill for read/write command patterns, the `op://` reference convention used in this repo's own configs, and hygiene rules (never echo a resolved secret into the transcript or write one to a file/KB/git when an injection form like `op run`/`op inject` will do instead).
+- For non-interactive CLI authentication, use the externally injected `OP_SERVICE_ACCOUNT_TOKEN` backed by `op://LoganMancuso-Automation/Service Account Auth Token: svc-loganmancuso/credential`; never place its resolved value in configuration, `/tmp`, prompts, logs, or command arguments.
+- Batch sequential credential-dependent commands under one `op run` process. A temporary session manifest may contain only `NAME=op://...` references, never resolved values, and must be permission-restricted and cleaned up.
 - 1Password also serves SSH keys — see Infrastructure Access below.
 
 ---
@@ -64,12 +54,12 @@ Default away from `/tmp` for anything with a chance of being reused. Decide usin
 |---|---|
 | One-off command, never rerun | Run inline via `bash`, no file at all |
 | Script specific to the current project | `<project-root>/scripts/` |
-| Reusable ops/debug script tied to one project's infra | `~/Documents/Notes/knowledge-base/projects/<project-name>/scripts/` |
-| Tooling useful across projects | `~/Documents/Notes/knowledge-base/bin/` |
-| Thinking/planning notes | `sessions/SCRATCH-YYYY-MM-DD-topic.md` (see `scribe`) |
+| Reusable ops/debug script tied to one project's infra | `<project-root>/scripts/` |
+| Tooling useful across projects | `~/bin/` (or a dedicated shared tooling repo) |
+| Thinking/planning notes | Disposable local scratch outside the project source or, if worth retaining, a private project page (see `scribe`) |
 | Genuinely disposable intermediate *data* (not scripts) | `/tmp` |
 
-Rule of thumb: **if there's a reasonable chance you or a future session reruns it, it does not go in `/tmp`.** Scripts that land in a `scripts/` or `bin/` location get a short purpose/usage header comment, `chmod +x`, and — if it documents a repeatable operation — a line in that project's `runbook.md` pointing at it.
+Rule of thumb: **if there's a reasonable chance you or a future session reruns it, it does not go in `/tmp`.** Scripts that land in a `scripts/` or `bin/` location get a short purpose/usage header comment, `chmod +x`, and — if it documents a repeatable operation — a pointer in that project's private Confluence runbook page.
 
 ---
 
@@ -83,7 +73,7 @@ Configured MCP servers and when to reach for each:
 |---|---|
 | `1password` | 1Password **Environments** only (not passwords — see Credentials & Secrets) |
 | `github` | GitHub repo/issue/PR operations |
-| `jira` | Jira issues |
+| `jira` | Jira issues and private Confluence project knowledge |
 | `aws` | AWS across ~28 configured profiles (dev/prd/sbx per domain — aft-management, data, digital, integration, plant, vehicle, etc.) |
 | `workiq` | Microsoft WorkIQ |
 | `nutanix` | Prism Central at `prismcentral.usubv.plant.scoutway.io` |
@@ -101,9 +91,7 @@ Pi's built-in MCP support is configured through `dot_pi/agent/mcp.json.tmpl` and
    - Walk up to find `.git`. The directory containing `.git` is the project root.
    - Derive `<project-name>` from the final directory component.
 
-2. Check for `~/Documents/Notes/knowledge-base/projects/<project-name>/context.md`.
-   - If it exists: read it silently before doing any work. Do not summarize it back to the user unless asked.
-   - If it does not exist: note that this project has no context file yet. Load the `scribe` skill (documentation mode) to bootstrap it, or create it automatically when you first learn something worth keeping.
+2. In the exact personal Confluence space above, locate the project page and read its `context.md` child (if present) silently before work. Search for the appropriate imported document template before creating any new document. Do not summarize context to the user unless asked. If absent, load `scribe` to create the private page when meaningful knowledge emerges. If the Atlassian MCP is unavailable, report the limitation; do not silently fall back to a local durable KB.
 
 3. Proceed with the user's request.
 
@@ -111,26 +99,7 @@ Pi's built-in MCP support is configured through `dot_pi/agent/mcp.json.tmpl` and
 
 ## Recording Decisions — Use the scribe skill
 
-The scribe skill is your **primary working tool**, not just an end-of-session recorder. Load it early and use it often. It makes your job easier — thinking on paper before acting leads to better plans and fewer mistakes.
-
-**At the start of any non-trivial session**, load `/skill:scribe` and create a named scratch file:
-`~/Documents/Notes/knowledge-base/projects/<project-name>/scratch-YYYY-MM-DD.md`
-
-Use the scratch file to:
-- Draft and refine plans before presenting them to the user
-- Explore options and tradeoffs on paper before recommending one
-- Track intermediate findings and decisions mid-session
-- Stage KB updates before writing them to `context.md`
-
-Also invoke scribe when:
-- A significant architectural decision was made — write an ADR and update `context.md`
-- A meaningful unit of work is complete — write a session log entry
-- A non-obvious behavior or gotcha was discovered — add it to `context.md`
-- Deployment steps, known issues, or project summary have changed — update `README.md`
-- The user says "remember this", "save this", or "update the knowledge base"
-- The session is wrapping up and anything meaningful was learned
-
-Do not invoke scribe for: typo fixes, trivial formatting changes, or things already documented.
+Load `/skill:scribe` for meaningful work. Use disposable local scratch for in-progress planning; do not create durable local project notes. Promote decisions, session findings, gotchas, and runbook updates to private Confluence pages, linking them from the project's context page. Keep human-facing `README.md` current when deployment or known issues change. Never write secrets to a page. Do not invoke scribe for trivial formatting or already documented facts.
 
 ---
 
@@ -146,10 +115,7 @@ Given `$PWD`, resolve the project name as follows:
 
 ## Session Title
 
-When titling a session, use the format: `YYYY-MM-DD - short description`
-- Use today's date from system context
-- Short description should be 3–6 words summarizing the main topic
-- Return only the title string, nothing else
+For sessions linked to a Jira issue, title them `PE-123 : short description` (use the actual issue key, even outside the issue's repository). Search the conversation for an explicit Jira key; never invent one. Keep the description short and return only the title. The `pi-sessions` auto-title prompt in `settings.json` controls generation. A new ticketless naming convention requires the user's decision; until then preserve the existing topic-based auto-title behavior when no key is provided.
 
 ---
 
@@ -171,7 +137,7 @@ Before executing any non-trivial work, Pi must plan first and receive explicit a
 **The planning sequence:**
 
 1. If the request is ambiguous or incomplete, ask clarifying questions first.
-2. Load scribe and draft the plan in the session scratch file before presenting it.
+2. Load scribe and draft the plan in disposable local scratch before presenting it.
 3. Present the plan to the user: what will be done, in what order, which files/systems are affected, and any notable risks.
 4. Wait for explicit approval — **"proceed"**, **"approved"**, or **"looks good"** — before executing anything.
 5. Do not begin execution based on implied or partial approval.
@@ -266,7 +232,7 @@ The following prompt templates are available in any session (type `/name` to inv
 
 - `/commit` — review staged changes, generate a conventional commit message, and commit to git
 - `/summarize-issue` — summarize a GitHub issue
-- `/closeout` — end-of-session wrap-up (KB updates, session log)
+- `/closeout` — end-of-session wrap-up (Confluence project notes, README, session identity)
 
 ---
 
@@ -275,8 +241,8 @@ The following prompt templates are available in any session (type `/name` to inv
 Load skills with `/skill:name` or by typing the skill name in context.
 
 The following skills are available:
-- `scribe` — KB record-keeper and scratch workspace; load when you need to write to KB or use it as thinking workspace
-- `schema` — KB file structure reference; schema/template lookup for context.md, sessions, decisions, investigations
+- `scribe` — private Confluence project record-keeper and scratch workflow
+- `schema` — Confluence page hierarchy and content structure reference
 - `debug` — systematic troubleshooting methodology; load when diagnosing problems
 - `ops` — infrastructure commands (kubectl, Helm, Docker, Argo CD/Rollouts, OpenTofu); load when executing fixes. Includes the standing SOP: when testing a new Kubernetes feature whose rollout is driven by Argo, default to pointing the Argo Application at the feature branch to test, then restoring it to the original branch after the change is committed.
 - `docs` — writing standards (code comments, markdown, changelogs); apply to all documentation work

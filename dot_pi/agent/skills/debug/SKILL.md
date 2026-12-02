@@ -6,7 +6,7 @@ description: >
   when investigating why something happened, tracking down a root cause, or figuring out
   the cause of an alert, error, or unexpected behavior — even if nothing is confirmed "broken"
   yet. Focuses on evidence gathering, hypothesis testing, fix validation, and knowledge base
-  updates. Load ops skill to execute infrastructure commands. Load knowledge-base for project context.
+  updates. Load ops for infrastructure commands and scribe for private Confluence project context.
 ---
 
 Something is wrong, or something needs investigating. Work systematically: gather evidence first, form a hypothesis, make one change, validate, repeat.
@@ -27,7 +27,7 @@ Same numbers as the `ops` skill's Timeout Policy — read-only diagnostic comman
 
 Before touching anything, establish what you're working with.
 
-Load the `scribe` skill (`/skill:scribe`) and read the project `context.md`. It may already contain relevant gotchas, runbook entries, or past decisions that explain the failure.
+Load the `scribe` skill (`/skill:scribe`) and read the project's private Confluence `context.md` page (or equivalent project summary). It may already contain relevant gotchas, runbook entries, or past decisions that explain the failure.
 
 Then identify:
 - **What kind of system is this?** (JVM app, containerized service, K8s workload, Docker Compose stack, shell script, API, CLI tool, etc.)

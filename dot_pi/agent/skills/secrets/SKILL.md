@@ -56,6 +56,34 @@ If a value must be read directly (e.g. to pass as a CLI flag the task truly requ
 treat it as sensitive for the rest of the session: don't echo it back to the user, don't
 write it to a file, don't let it land in a KB note or a script.
 
+## Non-interactive service-account authentication
+
+When the desktop `op` session is unavailable, the optional service-account fallback uses
+an externally injected `OP_SERVICE_ACCOUNT_TOKEN`. The configured 1Password item is:
+
+```text
+op://LoganMancuso-Automation/Service Account Auth Token: svc-loganmancuso/credential
+```
+
+Never put the resolved token in Pi configuration, a prompt, `/tmp`, shell arguments,
+logs, Confluence, or git. Inject it only at process launch, for example:
+
+```bash
+op run --env-file=.env.op -- sh -c 'command1 && command2'
+```
+
+The `.env.op` file may contain only the `op://` reference, such as:
+
+```text
+OP_SERVICE_ACCOUNT_TOKEN=op://LoganMancuso-Automation/Service Account Auth Token: svc-loganmancuso/credential
+```
+
+Use this mode only for the minimum required commands and with the narrowest vault access
+available. If multiple commands need the same credentials, batch them under one `op run`
+process rather than resolving the field separately for every command. A session-local
+manifest may append additional `NAME=op://...` references, but it must never contain
+resolved values, and must be permission-restricted and removed after use.
+
 ## Storing secrets
 
 ```bash
@@ -84,6 +112,11 @@ resolved at load time via `!op read ...`, not as literal values. See
   git. Reference it by `op://` URI in documentation instead of the resolved value.
 - **Never ask the user to paste a password, token, or key into chat.** If `op` doesn't have
   it, say so and ask where it should be stored, rather than accepting it inline.
+- **Batch secret-dependent work.** Prefer one `op run` shell for sequential commands that
+  use the same credentials; do not make repeated `op read` calls solely because each bash
+  invocation is a separate process.
+- **Cache references, never values.** A temporary session manifest may store `op://`
+  references only. It must not be used as a resolved-secret cache.
 - **1Password also serves SSH keys** — see the `infra-access` skill for how passwordless
   SSH into infrastructure actually works. It's the same vault/agent mechanism, different
   tool.
