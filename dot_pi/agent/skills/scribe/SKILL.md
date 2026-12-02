@@ -50,7 +50,7 @@ For README edits, follow the `docs` skill and the project README's existing stru
 
 ## Scratch mode
 
-Use a disposable local scratch file only for incomplete planning or analysis; keep it outside durable source-controlled project notes. Its contents are not a project record. Before wrapping up, promote safe, useful findings to the private project pages above, and remove disposable scratch only when the user has not prohibited deletion. The agent's shared home is `~/SourceControl/agent/`; reusable agent-wide helper scripts belong under `~/SourceControl/agent/scripts/`. Project-specific helper scripts and working artifacts belong under `<project-root>/agent/`; reusable human/CI project scripts belong under `<project-root>/scripts/`. Document repeatable operations in the project's private runbook page. Never put resolved secrets in any of these locations.
+Use a disposable local scratch file only for incomplete planning or analysis; keep it outside durable source-controlled project notes. Its contents are not a project record. Before wrapping up, promote safe, useful findings to the private project pages above, and remove disposable scratch only when the user has not prohibited deletion. The agent's shared home is `~/SourceControl/agent/`; reusable agent-wide helper scripts belong under `~/SourceControl/agent/scripts/`. All project-specific helper scripts and working artifacts belong under `<project-root>/agent/`. Document repeatable operations in the project's private runbook page. Never put resolved secrets in any of these locations.
 
 ## Writing standards
 

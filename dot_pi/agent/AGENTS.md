@@ -66,13 +66,12 @@ Default away from `/tmp` for anything with a chance of being reused. Decide usin
 | Agent-wide helper scripts | `~/SourceControl/agent/scripts/` |
 | Project-specific agent helper scripts and working artifacts | `<project-root>/agent/` |
 | Project documentation outside Confluence | Existing `<project-root>/README.md`, or `<project-root>/docs/` |
-| Script specific to the current project | `<project-root>/scripts/` |
-| Reusable ops/debug script tied to one project's infra | `<project-root>/scripts/` |
+| Other project-specific scripts | `<project-root>/agent/` |
 | Tooling useful across projects | `~/bin/` (or a dedicated shared tooling repo) |
 | Thinking/planning notes | Disposable local scratch outside the project source or, if worth retaining, a private project page (see `scribe`) |
 | Genuinely disposable intermediate *data* (not scripts) | `/tmp` |
 
-Rule of thumb: **if there's a reasonable chance you or a future session reruns it, it does not go in `/tmp`.** Agent-wide helper scripts belong in `~/SourceControl/agent/scripts/`; project-specific agent scripts belong in `<project-root>/agent/`; reusable project scripts intended for human or CI use belong in `<project-root>/scripts/`. Add a short purpose/usage header, `chmod +x` where appropriate, and a pointer in the project's private Confluence runbook when documenting a repeatable operation. Never store resolved secrets in the agent home, `agent/`, `docs/`, `README.md`, or any other local file.
+Rule of thumb: **if there's a reasonable chance you or a future session reruns it, it does not go in `/tmp`.** Agent-wide helper scripts belong in `~/SourceControl/agent/scripts/`; all project-specific helper scripts belong in `<project-root>/agent/`. Add a short purpose/usage header, `chmod +x` where appropriate, and a pointer in the project's private Confluence runbook when documenting a repeatable operation. Never store resolved secrets in the agent home, `agent/`, `docs/`, `README.md`, or any other local file.
 
 ---
 
