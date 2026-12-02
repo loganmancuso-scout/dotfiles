@@ -48,8 +48,7 @@
   "sessions": {
     "autoTitle": {
       "model": "amazon-bedrock/us.amazon.nova-pro-v1:0",
-      "thinkingLevel": "off",
-      "prompt": "Name this Pi session in under 80 characters. If the conversation provides a Jira issue key, from any repository or project, begin with that exact key followed by ' : ' and a short specific description (example: PE-123 : fix Argo rollout). If multiple keys appear, use the key associated with the current request, never invent a key and never infer one from the working directory. When no issue key is supplied, preserve the existing topic-based descriptive title behavior; do not introduce a new ticketless prefix or date convention. If a current title already has the correct issue key, retain it unless the topic meaningfully changes. Output only the title."
+      "thinkingLevel": "off"
     }
   },
   "enabledModels": [
@@ -79,20 +78,20 @@
     "amazon-bedrock/openai.gpt-oss-20b-1:0",
     "github-copilot/claude-sonnet-5",
     "github-copilot/claude-sonnet-5.5",
+    "github-copilot/claude-opus-5",
     "github-copilot/claude-opus-5.5",
     "github-copilot/gpt-5.6-luna",
     "github-copilot/gpt-5.6-sol",
+    "github-copilot/gpt-5.6-terra",
     "github-copilot/gpt-5.3-codex",
     "github-copilot/gpt-6-luna",
     "github-copilot/gpt-6-sol",
-    "github-copilot/gpt-6.1-sol",
-    "github-copilot/gpt-6.2-sol",
     "ollama/*"
   ],
   "theme": "dark",
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.5.2",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-sessions\",\"scope\":\"user\"}": "0.24.0",
+    "{\"source\":\"npm:pi-sessions\",\"scope\":\"user\"}": "0.23.4",
     "{\"source\":\"npm:pi-long-task\",\"scope\":\"user\"}": "0.7.2"
   }
 }
