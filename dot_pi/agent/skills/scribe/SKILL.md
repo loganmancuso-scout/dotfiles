@@ -8,7 +8,7 @@ description: >
 
 # Scribe — Private project knowledge
 
-Use Logan Mancuso's personal Confluence knowledge base first: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, key `~7120203372ec29fb12490d923a3749bcc385f8`, homepage `612598028`). This is the user-reviewed source of truth. Search this exact space before broader Atlassian searches. These pages are **private** and may still be visible to organization administrators; never include passwords, keys, credentials, tokens, or other sensitive values. Project `README.md` remains the human-facing document in the project root.
+Use Logan Mancuso's personal Confluence knowledge base first: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, key `~7120203372ec29fb12490d923a3749bcc385f8`, homepage `612598028`). This is the user-reviewed source of truth. Search this exact space before broader Atlassian searches. These pages are **private** and may still be visible to organization administrators; never include passwords, keys, credentials, tokens, or other sensitive values. Project `README.md` remains the human-facing document in the project root. If project information does not belong in the Confluence knowledge base, update the existing README or create a file under `<project-root>/docs/`; do not use local template directories.
 
 ## Project identity and page lookup
 
@@ -44,7 +44,7 @@ For README edits, follow the `docs` skill and the project README's existing stru
 
 ## Scratch mode
 
-Use a disposable local scratch file only for incomplete planning or analysis; keep it outside durable source-controlled project notes. Its contents are not a project record. Before wrapping up, promote safe, useful findings to the private project pages above, and remove disposable scratch only when the user has not prohibited deletion. A reusable script belongs under `<project-root>/scripts/` (or a shared tooling repo); document repeatable use in the project's private runbook page.
+Use a disposable local scratch file only for incomplete planning or analysis; keep it outside durable source-controlled project notes. Its contents are not a project record. Before wrapping up, promote safe, useful findings to the private project pages above, and remove disposable scratch only when the user has not prohibited deletion. Agent-created helper scripts and working artifacts belong under `<project-root>/agent/`; reusable human/CI project scripts belong under `<project-root>/scripts/`. Document repeatable operations in the project's private runbook page. Never put resolved secrets in either location.
 
 ## Writing standards
 

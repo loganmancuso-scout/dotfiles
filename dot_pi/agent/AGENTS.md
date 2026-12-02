@@ -17,7 +17,7 @@ Always search this exact space first for project context, prior decisions, runbo
 
 Maintain two complementary sources for every project:
 
-1. **Project `README.md`** in the project root: human-facing summary, deployment instructions, known issues, and open tasks. Use `~/Documents/Notes/templates/readme.template.md` if one does not exist.
+1. **Project `README.md`** in the project root: human-facing summary, deployment instructions, known issues, and open tasks. Use templates from the configured Confluence knowledge base; do not read or create local template files under `~/Documents/Notes/templates/`.
 2. **Private Confluence project pages** in the personal space above: durable AI context, decisions, sessions, investigations, runbooks, gotchas, templates, and open questions. Reuse an existing project page; create private classic pages only when needed. Never include credentials or legacy local source paths in a page. Apply labels and template metadata consistently, and preserve explicit Jira issue and Confluence page relationships.
 
 Resolve the project name from the nearest git root as below. At session start, read the project's `context.md` page (or equivalent project summary) if present, without summarizing it to the user. If absent, use `scribe` to bootstrap a private page when there is useful knowledge to retain. Search for the project page and child pages by title/ancestor before creating anything; use Atlassian MCP discovery, content-format guidance, and space lookup before writing. Set `private:true` on every created page and verify its saved body and hierarchy.
@@ -53,13 +53,15 @@ Default away from `/tmp` for anything with a chance of being reused. Decide usin
 | Artifact | Destination |
 |---|---|
 | One-off command, never rerun | Run inline via `bash`, no file at all |
+| Agent helper scripts and working artifacts | `<project-root>/agent/` |
+| Project documentation outside Confluence | Existing `<project-root>/README.md`, or `<project-root>/docs/` |
 | Script specific to the current project | `<project-root>/scripts/` |
 | Reusable ops/debug script tied to one project's infra | `<project-root>/scripts/` |
 | Tooling useful across projects | `~/bin/` (or a dedicated shared tooling repo) |
 | Thinking/planning notes | Disposable local scratch outside the project source or, if worth retaining, a private project page (see `scribe`) |
 | Genuinely disposable intermediate *data* (not scripts) | `/tmp` |
 
-Rule of thumb: **if there's a reasonable chance you or a future session reruns it, it does not go in `/tmp`.** Scripts that land in a `scripts/` or `bin/` location get a short purpose/usage header comment, `chmod +x`, and — if it documents a repeatable operation — a pointer in that project's private Confluence runbook page.
+Rule of thumb: **if there's a reasonable chance you or a future session reruns it, it does not go in `/tmp`.** Agent-created helper scripts belong in `<project-root>/agent/`; reusable project scripts intended for human or CI use belong in `<project-root>/scripts/`. Add a short purpose/usage header, `chmod +x` where appropriate, and a pointer in the project's private Confluence runbook when documenting a repeatable operation. Never store resolved secrets in `agent/`, `docs/`, `README.md`, or any other local file.
 
 ---
 
