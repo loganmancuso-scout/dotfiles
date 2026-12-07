@@ -19,8 +19,8 @@
   },
   "theme": {
     "mode": "dark",
-    "dark": "Catppuccin Mocha",
-    "light": "Catppuccin Latte"
+    "dark": "One Dark",
+    "light": "One Light"
   },
   "icon_theme": {
     "mode": "dark",
