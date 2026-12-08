@@ -14,8 +14,14 @@ Host trailer-city-srx
   HostName 172.27.255.1
 
 # SRX Assembly interfaces
-# Default management address: 172.21.2.7/23
+# Default management address: 172.25.20.1 (irb.300); fxp0 172.21.2.7/23 is down
+# irb.300 (core_serv) — reachable via Zscaler; fxp0 mgmt link is down
 Host srx-assembly
+  User loganmancuso
+  HostName 172.25.20.1
+
+# Out-of-band mgmt (fxp0) — currently uncabled/down
+Host srx-assembly-fxp0
   User loganmancuso
   HostName 172.21.2.7
 
