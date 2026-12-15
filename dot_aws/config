@@ -1,3 +1,8 @@
+[sso-session ScoutIT]
+sso_start_url = https://d-9a6771986f.awsapps.com/start
+sso_region = us-east-2
+sso_registration_scopes = sso:account:access
+
 [profile aft-management]
 sso_session = ScoutIT
 sso_account_id = 211125305344
@@ -132,8 +137,3 @@ sso_role_name = ScoutAdmin
 sso_session = ScoutIT
 sso_account_id = 736744502616
 sso_role_name = ScoutAdmin
-
-[sso-session ScoutIT]
-sso_start_url = https://d-9a6771986f.awsapps.com/start
-sso_region = us-east-2
-sso_registration_scopes = sso:account:access
