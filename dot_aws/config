@@ -58,6 +58,11 @@ sso_session = ScoutIT
 sso_account_id = 590184084454
 sso_role_name = ScoutAdmin
 
+[profile digital-sbx-002]
+sso_session = ScoutIT
+sso_account_id = 963540390689
+sso_role_name = ScoutAdmin
+
 [profile digital-stg]
 sso_session = ScoutIT
 sso_account_id = 590184084454
