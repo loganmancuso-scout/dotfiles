@@ -161,6 +161,8 @@ function timer() {
 # GIT
 # ─────────────────────────────────────────
 alias g='git'
+alias gco='git checkout'
+alias gsw='git switch'
 
 # Finish a feature branch: switch to main, pull, delete locally + remotely
 # Usage: gclean [branch] [--force]
