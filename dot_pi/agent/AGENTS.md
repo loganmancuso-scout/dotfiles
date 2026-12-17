@@ -85,11 +85,11 @@ Configured MCP servers and when to reach for each:
 |---|---|
 | `1password` | 1Password **Environments** only (not passwords — see Credentials & Secrets) |
 | `github` | GitHub repo/issue/PR operations |
-| `jira` | Jira issues and private Confluence project knowledge |
+| `atlassian` | Jira issues and private Confluence project knowledge |
 | `aws` | AWS across ~28 configured profiles (dev/prd/sbx per domain — aft-management, data, digital, integration, plant, vehicle, etc.) |
 | `workiq` | Microsoft WorkIQ |
-| `nutanix` | Prism Central at `prismcentral.usubv.plant.scoutway.io` |
-| `mist-cloud` | Juniper Mist cloud API |
+| `nutanix-nc2-prd` | Prism Central at `prismcentral.usubv.plant.scoutway.io` |
+| `juniper` | Juniper Mist cloud API |
 
 Pi's built-in MCP support is configured through `dot_pi/agent/mcp.json.tmpl` and applied as `~/.pi/agent/mcp.json`. MCP tools are available through the built-in `codemode` and `tool_search` paths.
 

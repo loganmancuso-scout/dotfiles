@@ -11,7 +11,7 @@
         "Authorization": "!sh -c 'printf \"Bearer \"; gh auth token'"
       }
     },
-    "jira": {
+    "atlassian": {
       "enabled": true,
       "url": "https://mcp.atlassian.com/v2/mcp",
       "description": "Atlassian Jira and Confluence tools for issue-linked knowledge management"
@@ -29,7 +29,7 @@
       "command": "npx",
       "args": ["-y", "@microsoft/workiq@latest", "mcp"]
     },
-    "nutanix": {
+    "nutanix-nc2-prd": {
       "enabled": false,
       "command": "{{ .chezmoi.homeDir }}/.pi/mcp/nutanix-mcp-server/.venv/bin/nutanix-mcp",
       "env": {
@@ -41,7 +41,7 @@
         "NUTANIX_TIMEOUT": "30"
       }
     },
-    "browsermcp": {
+    "webbrowser": {
       "enabled": false,
       "command": "npx",
       "args": ["@browsermcp/mcp@latest"]
@@ -58,7 +58,7 @@
       },
       "description": "Zscaler MCP server in read-only mode by default"
     },
-    "mist-cloud": {
+    "juniper": {
       "enabled": false,
       "url": "https://mcp.ai.juniper.net/mcp/mist",
       "headers": {
