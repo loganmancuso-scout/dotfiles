@@ -27,7 +27,7 @@ Same numbers as the `ops` skill's Timeout Policy — read-only diagnostic comman
 
 Before touching anything, establish what you're working with.
 
-Load the `scribe` skill (`/skill:scribe`) and read the project's private Confluence `context.md` page (or equivalent project summary). It may already contain relevant gotchas, runbook entries, or past decisions that explain the failure.
+Load the `scribe` skill (`/skill:scribe`) and read the project's private Confluence `<project>-context` page (see `schema`), and search the space for the Jira key or system name. It may already contain relevant gotchas, runbook entries, or past decisions that explain the failure.
 
 Then identify:
 - **What kind of system is this?** (JVM app, containerized service, K8s workload, Docker Compose stack, shell script, API, CLI tool, etc.)
@@ -211,9 +211,11 @@ For Tofu/Terraform: check `tofu output` and verify the expected resource state.
 After resolving, invoke the `scribe` skill (`/skill:scribe`) with a summary of:
 - What the root cause was
 - What the fix was
-- Any non-obvious behavior discovered (goes into `## Gotchas & Sharp Edges`)
-- Any runbook update needed (goes into `## Maintenance Runbook`)
+- Any non-obvious behavior discovered (goes into `<project>-gotchas`)
+- Any runbook update needed (goes into `<project>-runbook`)
 - Whether an open question was resolved
+
+For multi-session incidents, keep `<project>-investigations-<slug>-notes` and `-handoff` current (see `schema`).
 
 Do not skip this step. The next debugging session on this system will benefit from it.
 

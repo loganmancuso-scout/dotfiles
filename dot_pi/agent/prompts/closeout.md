@@ -1,55 +1,69 @@
 ---
-description: Wrap up the current session — git status, private Confluence notes, README, session title/ID
+description: Wrap up the session — git status, Confluence session record, README, handoff summary
 ---
 
 Close out this session. Work through these steps in order and report results as you go.
 
-## 1. Git status
+## 1. Git status (read-only)
 
-- `git branch --show-current` — what branch are we on
-- `git status --short` — any uncommitted changes
-- `git log --oneline main..HEAD` (or the current branch's merge-base) — commits not yet on `main`
-- Check whether the current branch is merged into `main`: `git merge-base --is-ancestor HEAD main && echo merged || echo not-merged` (interpret carefully — this checks if HEAD is an ancestor of main, i.e. already merged)
-- Check whether the branch is pushed and in sync with its upstream: `git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null` then `git status -sb` or `git log @{u}..HEAD` / `git log HEAD..@{u}` to see ahead/behind counts
+- `git branch --show-current`
+- `git status --short`
+- `git log --oneline main..HEAD` — commits not yet on `main`
+- `git merge-base --is-ancestor HEAD main && echo merged || echo not-merged`
+- `git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null`, then `git status -sb`
+  for ahead/behind counts
 
-Report clearly:
-- current branch name
-- clean or dirty working tree
-- merged into `main`: yes/no
-- pushed to upstream: yes/no, and ahead/behind counts if diverged
+Report: branch, clean/dirty, merged into `main` (yes/no), pushed (yes/no, ahead/behind).
+Do not commit, push, or merge here. If anything is unmerged or unpushed, note it and get
+explicit approval before step 3.
 
-This step is read-only — do not commit, push, or merge anything here. If there are uncommitted changes, unpushed commits, or the branch isn't merged yet, note it and get explicit approval to proceed with the close-out — the actual commit/push/merge happens in step 3, after documentation, not now.
+## 2. Record in Confluence
 
-## 2. Document in private Confluence
+Load `scribe` and `schema`.
 
-Load the `scribe` skill. Using the work done this session:
-
-- Record a session summary (goal, work done, findings, next steps) in the private project hierarchy. For a Jira-linked session, use its actual issue key from the conversation, from any repository; never invent a key. If this is ticketless, ask for a naming decision before creating a new session page; relevant context/runbook pages may still be updated.
-- If a significant decision was made, add a private decision page and link it from the project context page.
-- Update any existing project `README.md` with project-facing changes (deployment steps, known issues, tasks); do not put credentials or local source paths in Confluence pages.
-- If the current branch is not `main`, README changes must land on this branch (commit them here only after explicit authorization) — not directly on `main` after merging.
+- Create or update the session page (Goal, Work Done, Findings, Next Steps) using the
+  session title pattern in `schema`. Use the actual Jira key from the conversation if one
+  exists; otherwise use the ticketless pattern. Never invent a key.
+- Add a decision page for any significant decision; link it from `<project>-context`.
+- Update gotchas, runbook, or context pages if this session changed them.
+- Update the repository `README.md` for deployment or known-issue changes. On a non-main
+  branch, README changes land on this branch.
 
 ## 3. Merge to main
 
-Only if step 1 found unmerged/unpushed work and the user approved proceeding:
+Only if step 1 found unmerged or unpushed work and I approved proceeding:
 
-- If the README update in step 2 produced changes, run `/commit` to commit them to the current branch
-- Push the branch to its upstream if not already in sync
-- Merge or open the PR to `main` — this is the last git-affecting action of the close-out, so it includes the documentation commit from step 2
+- `/commit` any documentation changes from step 2 to the current branch
+- Push the branch if not in sync
+- Merge or open the PR to `main`
 
-If the branch was already clean, merged, and pushed in step 1, skip this step.
+Skip if the branch was already clean, merged, and pushed.
 
-## 4. Session identity
+## 4. Handoff summary
 
-- Session ID: read `$PI_SESSION_ID`
-- Session title: read the last `session_info` entry's `name` field from `$PI_SESSION_FILE`, e.g.:
+Produce a self-contained summary another agent or person can act on without this
+conversation:
+
+```markdown
+## Handoff — <JIRA-KEY or project> — YYYY-MM-DD
+**Outcome:** done | partially done | blocked
+**What changed:** repos/branches/PRs, systems touched
+**Verification:** how it was confirmed
+**Open items:** remaining work, mapped to Jira subtasks where possible
+**Needs a decision / action from the user:** …
+**Records:** links to the Confluence session page and any decision/runbook pages
+```
+
+If the work is Jira-linked, offer to post this summary as a comment on the issue. Post
+it only if I say yes.
+
+## 5. Session identity
+
+- Session ID: `$PI_SESSION_ID`
+- Session name (may be empty):
   ```bash
   grep '"type":"session_info"' "$PI_SESSION_FILE" | tail -1 | jq -r '.name // "unnamed"'
   ```
-  The `pi-sessions` auto-title package uses the prompt in `settings.json`. If an actual Jira key appears in the conversation, require `<ISSUE-KEY> : short description` (for example `PE-123 : fix Argo rollout`) even when working in another repository. If no key is available, do not invent one or apply a new ticketless convention; preserve existing title behavior and ask the user before changing ticketless naming.
 
-Report both the session ID and the title plainly so this session can be found again in `/resume`.
-
-## 5. Closing summary
-
-Give a short (3-6 sentence) plain-language summary of what was accomplished this session, suitable as a final handoff note.
+Report both, plus the Confluence session page link, so the session can be found again
+with `/resume` or `session_search`.

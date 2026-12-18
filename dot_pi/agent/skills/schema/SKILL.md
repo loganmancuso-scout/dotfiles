@@ -1,50 +1,105 @@
 ---
 name: schema
 description: >
-  Quick reference for private Confluence project page hierarchy, names, and update triggers.
-  Use scribe for the write workflow and docs for authoring standards.
+  Single source of truth for the private Confluence knowledge-base topology: space IDs,
+  folder IDs, page title patterns, templates, and update triggers. Use scribe for the
+  write workflow and docs for authoring standards.
 ---
 
-# Project knowledge structure
+# Knowledge-base topology
 
-The human-facing README lives in the project root. If information does not belong in Confluence, use the existing README or create documentation under `<project-root>/docs/`; do not use local template directories. The agent's shared home is `~/SourceControl/agent/`; reusable agent-wide helper scripts belong under `~/SourceControl/agent/scripts/`. Project-specific helper scripts and working artifacts belong under `<project-root>/agent/`. Durable AI-facing project knowledge lives in **private classic Confluence pages** in Logan Mancuso's personal knowledge-base space: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, homepage ID `612598028`). Search this space first. New pages must use `private:true`; reuse existing pages rather than duplicating them. Use Confluence templates and consistent labels/metadata for document type, project, status, topic, and Jira/Confluence relationships. See `/skill:scribe` for discovery, format guidance, secret screening, and verification before any write.
+Every other instruction file points here for Confluence locations. If an ID or pattern
+below is wrong, fix it **here** rather than duplicating it elsewhere.
+
+## Space
+
+| Item | Value |
+|---|---|
+| Site / cloudId | `scoutmotors.atlassian.net` (resolve the cloudId once with `getAccessibleAtlassianResources`) |
+| Space | Logan Mancuso's personal space — key `~7120203372ec29fb12490d923a3749bcc385f8`, ID `612597834` |
+| Homepage | `612598028` — https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 |
+
+Search this exact space first (`space.key = "~7120203372ec29fb12490d923a3749bcc385f8"` in CQL).
+Broaden to other spaces only when this search is insufficient.
+
+## Folder layout
+
+```text
+<homepage 612598028>
+├── knowledge-base/            folder 1989771349 — one folder per project
+│   └── <project>/             folder
+│       ├── <project>-context            page — start here
+│       ├── <project>-runbook            page (some projects: <project>-runbooks-<slug>)
+│       ├── <project>-gotchas            page
+│       ├── <project>-scratch-YYYY-MM-DD page — promoted scratch notes
+│       ├── <project>-sessions/          folder → <project>-sessions-… pages
+│       ├── <project>-decisions/         folder → <project>-decisions-… pages
+│       └── <project>-investigations/    folder → <project>-investigations-<slug>-{notes,handoff,runbook}
+├── templates/                 folder 1989476597 — <type>.template pages
+└── notepad/                   folder 1989476579 — human weekly planning
+    └── YYYY/ → YYYY-MM-Month/ → YYYY-MM-Month-Week-NN   (live docs)
+```
+
+Confluence titles must be unique within the space, so **every page title is prefixed with
+the project name**. Folders exist for hierarchy; titles carry the full path.
 
 ## Project identity
 
-Find the nearest `.git` root from `$PWD` and use its basename as the project name. If none exists, use the basename of `$PWD`. Search for that project page beneath Projects before creating one.
+Walk up from `$PWD` to the nearest `.git` root; `<project>` is its basename (else the
+basename of `$PWD`). Find the project folder under `knowledge-base` by exact title, then its
+`<project>-context` page. Some work (e.g. multi-repo efforts like `production-network`) has a
+project folder that is not a repository name — if no exact match exists, search titles with
+`title ~ "<keyword>"` before concluding there is none.
 
-## Space topology
+## Page title patterns
 
-The personal space is the knowledge-base root. **Notepad** (currently page ID `1942978568`) is the daily planning hub. Calendar-week pages beneath or linked from it hold day-to-day tasks and commonly carry labels such as `type/weekly`, `audience/human`, `time/year/YYYY`, `time/month/YYYY-MM`, and `time/week/YYYY-Www`. Weekly pages should retain their previous/next-week links and existing metadata.
+| Purpose | Title | Parent |
+|---|---|---|
+| Project summary | `<project>-context` | `<project>` folder |
+| Operational procedures | `<project>-runbook` | `<project>` folder |
+| Gotchas | `<project>-gotchas` | `<project>` folder |
+| Jira-linked session | `<project>-sessions-<JIRA-KEY>-YYYY-MM-DD-<topic>` | `<project>-sessions` folder |
+| Ticketless session | `<project>-sessions-YYYY-MM-DD-<topic>` | `<project>-sessions` folder |
+| Decision (ADR) | `<project>-decisions-YYYY-MM-DD-<slug>` | `<project>-decisions` folder |
+| Investigation | `<project>-investigations-<slug>-notes` and `-handoff` | `<project>-investigations` folder |
+| Promoted scratch | `<project>-scratch-YYYY-MM-DD` | `<project>` folder |
 
-Use explicit links between weekly tasks, Jira issues, project context, decisions, runbooks, investigations, and related documents. Before adding a task, inspect the current and adjacent week pages and search by Jira key/title to avoid duplicates. Jira synchronization reads issue summary/status, but Jira mutations require explicit user direction.
+Use the actual Jira key from the conversation; never invent one. Create a missing
+`-sessions`/`-decisions`/`-investigations` folder only when its first page is needed.
+Preserve existing titles when updating older pages that predate these patterns.
 
-## Page hierarchy
+## Templates
 
-| Purpose | Existing-archive page title beneath `<project>` |
+Before creating a page, read the matching template in the `templates` folder and follow its
+structure: `context.template`, `session.template`, `adr.template`, `runbook.template`,
+`gotchas.template`, `investigation.template`, `note.template`, `readme.template`,
+`weekly.template`. Never invent a structure when a template exists.
+
+| Type | Required sections |
 |---|---|
-| Project summary / context | `<project> / context.md` |
-| Operational procedures | `<project> / runbook.md` |
-| Gotchas | `<project> / gotchas.md` |
-| Decision | `<project> / decisions / YYYY-MM-DD-<slug>.md` |
-| Jira-linked session | `<project> / sessions / <Jira-key>-YYYY-MM-DD-<topic>.md` |
-| Investigation | `<project> / investigations / <slug> / notes.md` and `handoff.md` |
-| Human-facing project guide | `<project-root>/README.md` (local repository, not a Confluence page) |
+| Context | Architecture, patterns, gotchas summary, past decisions, runbook links, open questions, recent sessions |
+| Session | Goal, Work Done, Findings, Next Steps (+ Jira key and link when linked) |
+| Decision | Status, Context, Decision, Rationale, Alternatives, Consequences |
+| Investigation | Problem, Hypotheses, Attempts, Root Cause, Resolution, Prevention |
 
-Use the actual Jira issue key for linked work from **any** project (`PE-123 : short description` for Pi session titles). Do not invent an issue key. A ticketless *session-page naming convention* requires the user's decision; use an existing topical page temporarily or ask before creating a separate ticketless session page. Preserve existing page titles and nested directory pages.
+## Notepad (weekly planning)
+
+The `notepad` tree is the human's day-to-day planning record. The coding agent only touches
+it when explicitly asked. When asked: find the current week page, check adjacent weeks for
+duplicates, preserve existing content and labels (`type/weekly`, `time/week/YYYY-Www`, …),
+and link Jira issues by key and URL.
 
 ## Update triggers
 
 | Event | Action |
 |---|---|
-| Work completed | Add a session page and link it from `context.md` if a Jira issue key is available |
-| Architecture changed | Update `context.md` → Architecture |
-| Significant decision | Add a decision page; link from `context.md` → Past Decisions |
-| Gotcha discovered | Update `gotchas.md`; summarize or link in `context.md` |
-| Ongoing investigation | Update investigation notes and handoff, linked from context |
-| Operational procedure changed | Update `runbook.md` and its context link |
-| Script worth rerunning | Put it under `<project-root>/scripts/` (or shared tooling repo); link from Confluence runbook |
-| Deployment or known issues changed | Update the repository `README.md` |
-| Weekly task or Jira linkage changed | Update the appropriate Notepad calendar-week page, preserving labels and links |
+| Work completed | Session page; link it from `<project>-context` → Recent Sessions |
+| Architecture changed | Update `<project>-context` → Architecture |
+| Significant decision | Decision page; link from context → Past Decisions |
+| Gotcha discovered | Update `<project>-gotchas`; summarize in context |
+| Ongoing investigation | Update investigation notes and handoff; link from context |
+| Operational procedure changed | Update `<project>-runbook` |
+| Reusable script written | `<project-root>/agent/`; link from the runbook |
+| Deployment or known issues changed | Update the repository `README.md` (local, human-facing) |
 
-For context pages, keep architecture, patterns, links, runbook, open questions, and recent sessions concise. Session pages use Goal, Work Done, Findings, Next Steps; decisions use Status, Context, Decision, Rationale, Alternatives, Consequences. New pages do not need mandatory YAML frontmatter; preserve useful metadata when editing existing pages. Use disposable local scratch for in-progress thinking, not durable local project records. Never include secret values or local source paths in Confluence pages.
+Never put secret values or local filesystem paths in a Confluence page.

@@ -80,7 +80,7 @@ Omit JSDoc for: private helpers under 5 lines, self-evident getters/setters, tes
 
 ## README Files
 
-Follow the template at `~/Documents/Notes/templates/readme.template.md`.
+Follow the `readme.template` page in the Confluence `templates` folder (see `schema`) and the project README's existing structure.
 
 Structure:
 1. **Summary** — one paragraph: what it is, who uses it, where it runs

@@ -2,47 +2,44 @@
 
 ## Summary
 
-This directory is the chezmoi source for the work laptop's `~/.pi/agent/` configuration. It contains global instructions, skills, prompts, extensions, settings, and MCP configuration. The agent keeps human-facing project instructions in each repository's `README.md` and durable AI-facing project knowledge in **private Confluence classic pages** in Logan Mancuso's personal knowledge-base space: [Confluence space](https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028) (space ID `612597834`, homepage ID `612598028`). This space is always searched first and is the user-reviewed source of truth. Confluence templates are used for new document types, with labels and structured metadata linking projects, document types, status, topics, Jira issues, and related Confluence pages.
+This directory is the chezmoi source for the work laptop's `~/.pi/agent/` configuration: global instructions, skills, prompts, subagent profiles, extensions, settings, and MCP configuration. Pi is the **execution** agent: it investigates and carries out coding, infrastructure, and troubleshooting work. Intake and triage happen in M365 Copilot, and **Jira is the handoff between them**. Durable AI-facing knowledge lives in private pages in Logan Mancuso's personal Confluence space. The `skills/schema/SKILL.md` skill is the single source for its IDs, folder layout, and title patterns.
 
 ## Deployment Instructions
 
 ### Before
 
-- Work from the chezmoi source repository on an approved non-main branch; review `git status --short` and `git branch --show-current`.
-- Confirm the Atlassian MCP server is connected (`pi mcp list`) and OAuth sign-in is valid. Do not copy tokens or secrets into source files.
-- Read `docs/extensions.md` and relevant examples from the installed Pi package before modifying an extension.
+- Work on an approved non-main branch of the chezmoi source; review `git status --short`.
+- Confirm the Atlassian MCP is connected and OAuth is valid. Never copy tokens into source files.
+- Before modifying an extension, read `docs/extensions.md` and the relevant examples from the installed Pi package.
 
 ### Deploy
 
 ```bash
-chezmoi diff
-chezmoi apply ~/.pi/agent/AGENTS.md ~/.pi/agent/settings.json ~/.pi/agent/skills ~/.pi/agent/prompts
-pi mcp list
+chezmoi diff ~/.pi/agent
+chezmoi apply ~/.pi/agent/AGENTS.md ~/.pi/agent/skills ~/.pi/agent/prompts
 ```
 
-Only apply files you have reviewed; avoid applying unrelated in-progress chezmoi changes. Restart Pi or run `/reload` in an existing session for changed extensions, skills, prompts, and settings to take effect. For extensions with npm dependencies, run `npm install` in the installed extension directory when dependencies change.
+Apply only reviewed files. Run `/reload` or restart Pi to pick up changes. For extensions with npm dependencies, run `npm install` in the installed extension directory when dependencies change.
 
 ### After
 
-```bash
-pi mcp list
-chezmoi diff
-```
-
-Start a new Pi session in a project with an explicit Jira issue key. Confirm the session title uses `PE-123 : short description` (with the actual key), regardless of the repository; `pi-sessions` generates it using `sessions.autoTitle.prompt` in `settings.json`. A ticketless convention has **not** been chosen: without a key, the existing topic-based auto-title behavior continues. Never infer or invent an issue key.
+- Start a session in a repo and run `/pickup <JIRA-KEY>`. Confirm Pi reads the issue, subtasks, and `<project>-context`, then stops at a plan.
+- Run `/closeout` and confirm it produces a session page title in the `schema` pattern and a handoff summary.
 
 ## Notes
 
-- **Project knowledge:** `AGENTS.md` defines exact-space-first lookup, Confluence topology, task/Jira synchronization, and safety. Templates come from Confluence, not local template directories. The agent's shared home is `~/SourceControl/agent/`, with reusable agent-wide helper scripts under `~/SourceControl/agent/scripts/`. All project-specific helper scripts and working artifacts belong in each project’s `<project-root>/agent/`; project documentation outside Confluence belongs in the root `README.md` or `<project-root>/docs/`. `skills/scribe/SKILL.md` describes private Confluence writes, imported-template use, metadata/linkage, weekly Notepad task updates, and local disposable scratch; `skills/schema/SKILL.md` describes page hierarchy and calendar-week records; `skills/docs/SKILL.md` covers formatting. `prompts/closeout.md` points to the same workflow.
-- **Private pages:** Always discover Atlassian operations, read space and content-format guidance, reuse existing pages, and set `private:true` on creation. Screen for credentials and local source references before sending content. Page restrictions may still allow administrators to view content.
-- **Credentials:** `secrets` uses 1Password `op`; arbitrary vault fields use `op`, while the 1Password MCP is limited to Environments. The optional service-account fallback uses an externally injected `OP_SERVICE_ACCOUNT_TOKEN` reference and batches sequential commands under one `op run` process. Temporary manifests may contain references only, never resolved secrets.
-- **Other capabilities:** `debug` and `ops` cover investigation and infrastructure commands; `infra-access` covers passwordless SSH; optional browser automation lives under `extensions/browser/`.
+- **Workflow:** `/pickup <KEY>` → approved plan → work on a `feature|fix|chore/<KEY>-…` branch → `/closeout` (Confluence session page, README, handoff summary, optional Jira comment with approval).
+- **Knowledge layout:** `schema` holds the space ID, the `knowledge-base` / `templates` / `notepad` folder IDs, the `<project>-…` title patterns, and the template names. `scribe` holds the safe read/write procedure. `AGENTS.md` only points to them. Fix IDs in `schema` only.
+- **Session memory:** auto-titling is disabled. Sessions are found again via `/resume`, `session_search` and `session_recall` (pi-sessions), and the Confluence session page. Observational memory compacts long sessions.
+- **MCP:** only `atlassian` is enabled. The others in `mcp.json.tmpl` are toggled on as needed.
+- **Credentials:** the `secrets` skill uses the 1Password `op` CLI; the 1Password MCP covers only Environments.
+- **Other capabilities:** `debug`/`ops` cover investigation and infra commands; `infra-access` covers passwordless SSH; browser automation lives under `extensions/browser/`.
 
 ## Tasks
 
-- [ ] Obtain a user decision if a specific convention for **ticketless** session titles or session-page names becomes necessary.
+- [ ] Draft the M365 Copilot Studio triage agent and its Jira handoff format so issues arrive ready for `/pickup`.
 
 ## Known Issues
 
-- Atlassian MCP and OAuth must be available to read or update durable project knowledge. If they fail, report the pending write; do not silently create a local substitute.
-- `pi-sessions` is an installed npm package. Change its auto-title behavior through chezmoi-managed `settings.json`, not by editing installed `node_modules` files.
+- Atlassian MCP/OAuth must be available to read or write knowledge. If it fails, Pi reports the pending write and does not create a local substitute.
+- Older Confluence pages may predate the current title patterns; Pi preserves their titles when updating.

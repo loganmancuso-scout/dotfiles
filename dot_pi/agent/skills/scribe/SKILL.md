@@ -2,56 +2,66 @@
 name: scribe
 description: >
   Record project context, architectural decisions, session findings, and runbooks in
-  private Confluence classic pages. Use after meaningful work, for a decision, or when
-  the user asks to remember something. Local scratch is temporary, not durable knowledge.
+  private Confluence pages. Use after meaningful work, for a decision, or when the user
+  asks to remember something. Local scratch is temporary, not durable knowledge.
 ---
 
-# Scribe — Private project knowledge
+# Scribe — private project knowledge
 
-Use Logan Mancuso's personal Confluence knowledge base first: https://scoutmotors.atlassian.net/wiki/spaces/~7120203372ec29fb12490d923a3749bcc385f8/overview?homepageId=612598028 (space ID `612597834`, key `~7120203372ec29fb12490d923a3749bcc385f8`, homepage `612598028`). This is the user-reviewed source of truth. Search this exact space before broader Atlassian searches. These pages are **private** and may still be visible to organization administrators; never include passwords, keys, credentials, tokens, or other sensitive values. Project `README.md` remains the human-facing document in the project root. If project information does not belong in the Confluence knowledge base, update the existing README or create a file under `<project-root>/docs/`; do not use local template directories.
+Load `schema` first: it holds the space, folder IDs, title patterns, and templates. This
+skill covers **how** to read and write safely.
 
-## Project identity and page lookup
+Pages are private but may still be visible to organization administrators. Never include
+passwords, keys, tokens, other credentials, or local filesystem paths.
 
-1. Walk up from `$PWD` to the nearest `.git` root; use its basename as the project name. If no repository exists, use the basename of `$PWD`.
-2. Locate that project's page in the configured personal space. Reuse an existing page; search by exact title and ancestor before creating one. Do not create duplicates.
-3. Before creating a document, search the space for the Confluence template matching its document type and use that template's structure and metadata fields.
-4. Apply labels for project, document type, lifecycle/status, and topic; preserve explicit Jira issue keys and Confluence page links as relationships.
-5. Use descriptive unique titles within the space for new pages and preserve the existing hierarchy when updating historical notes.
-6. Read the project's `context.md` page (or equivalent project summary) to orient yourself. If missing, create it when useful information is learned; do not generate empty placeholder notes.
+## Read (session start / pickup)
 
-## Space topology and task synchronization
+1. Resolve `<project>` and find its folder and `<project>-context` page per `schema`.
+2. Read the context page silently; follow links to gotchas, runbook, and recent sessions
+   only when relevant to the task.
+3. When working a Jira issue, also search the space for the issue key
+   (`text ~ "PE-123"`) to find prior sessions or investigations.
 
-The personal space's **Notepad** page (currently ID `1942978568`) is the day-to-day planning hub. Calendar-week pages are operational task records and commonly use labels such as `type/weekly`, `audience/human`, `time/year/YYYY`, `time/month/YYYY-MM`, and `time/week/YYYY-Www`. Preserve links between adjacent weeks, existing tags, checkboxes, and frontmatter-style metadata.
+## Write
 
-Before adding or updating a task, identify the correct current week, inspect adjacent weeks, and search for an existing task or Jira key. Link the task to the Jira issue by key and URL and link supporting Confluence documents explicitly. Read the Jira summary and status when syncing. Do not change Jira status, assignment, resolution, or completion state unless the user explicitly requests that Jira action; a Confluence task update alone is not permission to mutate Jira.
+1. Search by exact title and parent before creating anything. Reuse existing pages.
+2. Read the matching template from the `templates` folder and follow its structure.
+3. Call `getContentFormatGuide` for the operation (`createConfluencePage` or
+   `updateConfluencePage`) and follow any referenced guidance.
+4. For updates, fetch the full body and current version/snapshot token first; preserve
+   unaffected content, macros, links, and labels.
+5. Create every new page with `private:true` under the correct folder.
+6. Apply labels for project, document type, status, and topic. Link Jira issues by key
+   and URL and related pages by explicit Confluence link.
+7. Screen text for secrets and local paths; redact or omit instead of sending.
+8. Read back the saved page: confirm body, parent, restriction, and no duplicate.
 
-## Atlassian MCP write safety
+If the Atlassian MCP is unavailable or a write fails, report it and leave the note
+pending. Never silently substitute a local knowledge store. No destructive Confluence
+operations without explicit approval.
 
-Before a Confluence write, discover the required operations, call `getConfluenceSpace` to confirm space ID and personal-space type, and call `getContentFormatGuide` using the relevant content-specific operation key (`createConfluencePage` or `updateConfluencePage`). Read referenced follow-up guidance when required. For existing pages, fetch the full body and current snapshot/draft token and preserve unaffected content, macros, and media. Use `private:true` on **every newly created page**. Read back saved content, check its hierarchy and view restriction, and confirm no duplicate page was made.
+## Jira
 
-Do not put local source paths in Confluence content. Use the matching Confluence template when one exists; never invent a new structure when a matching template exists. Review text and attachments for secrets before writing; redact or exclude suspect material instead of sending it. If Atlassian MCP is unavailable or a write fails, report the failure and leave the durable note pending. Do not silently substitute a local per-project knowledge store. No destructive Confluence operations without explicit approval.
+Reading issues, subtasks, links, and comments is always fine. Commenting, creating,
+editing, transitioning, assigning, or closing issues requires explicit user direction.
 
-## Documentation mode
+## What goes where
 
-| What happened | Where to record it |
+| What happened | Record in |
 |---|---|
-| Significant architectural choice | `decisions / YYYY-MM-DD-<slug>.md`, linked from `context.md` |
-| Meaningful completed work | `sessions / <Jira-key>-<date>-<topic>.md`, linked from `context.md` |
-| Long-running investigation | `investigations / <slug> / notes.md` and `handoff.md`, linked from `context.md` |
-| Operational procedure | `runbook.md`, linked from `context.md` |
-| Non-obvious failure mode | `gotchas.md`, summarized or linked from `context.md` |
-| Changed deployment or known issues | Project-root `README.md` (human-facing); update project context if relevant |
+| Meaningful completed work | Session page |
+| Significant architectural choice | Decision page, linked from context |
+| Long-running investigation | Investigation notes + handoff |
+| Operational procedure | Runbook |
+| Non-obvious failure mode | Gotchas, summarized in context |
+| Deployment or known-issue change | Repository `README.md` (follow `docs`) |
 
-For sessions linked to an issue, use the **actual Jira issue key** regardless of repository, for example `PE-123-2026-12-01-short-topic.md`. Find the key in the user's request or ask; never guess one. Do not impose a ticketless naming scheme without the user's decision. Until one is agreed, capture the facts in context or the relevant runbook/decision page and ask how to name a separate ticketless session page.
+Keep only the most useful recent session links in the context page; older history stays
+on its own pages. When finishing, report exactly which pages and README sections changed;
+never claim a failed write succeeded. Documentation work never implies permission to commit.
 
-A context page should concisely cover architecture, patterns, gotchas, past decisions, maintenance runbook links, open questions, and recent sessions. Session pages cover Goal, Work Done, Findings, and Next Steps. Decision pages cover Status, Context, Decision, Rationale, Alternatives, and Consequences. Investigation pages cover Problem, Hypotheses, Attempts, Root Cause, Resolution, and Prevention. Preserve useful existing metadata where applicable; new content may use Confluence headings and labels rather than mandatory YAML frontmatter.
+## Scratch
 
-For README edits, follow the `docs` skill and the project README's existing structure. Do not commit or merge as part of documentation mode unless separately authorized. When completing a session, report exactly which Confluence pages and README sections changed; never claim an unsuccessful write succeeded.
-
-## Scratch mode
-
-Use a disposable local scratch file only for incomplete planning or analysis; keep it outside durable source-controlled project notes. Its contents are not a project record. Before wrapping up, promote safe, useful findings to the private project pages above, and remove disposable scratch only when the user has not prohibited deletion. The agent's shared home is `~/SourceControl/agent/`; reusable agent-wide helper scripts belong under `~/SourceControl/agent/scripts/`. All project-specific helper scripts and working artifacts belong under `<project-root>/agent/`. Document repeatable operations in the project's private runbook page. Never put resolved secrets in any of these locations.
-
-## Writing standards
-
-Load `docs` for Markdown and code-comment standards. Use clear headings, short paragraphs, fenced code blocks with language labels, and tables for structured data. Prefer links to Confluence pages and Jira issues over references to local files. Keep only the most useful recent session links in `context.md` and preserve older history on its existing pages.
+Use disposable local scratch (outside the repo, or `/tmp`) for in-progress planning only.
+Before wrapping up, promote useful findings to the pages above. Scratch worth retaining
+verbatim becomes a `<project>-scratch-YYYY-MM-DD` page.
